@@ -778,6 +778,38 @@ h1{letter-spacing:-.025em}
 .link.end p{color:var(--ink)}
 .link.end .src{color:var(--brass-deep)!important}
 
+/* guided tour bar */
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn-lg{padding:13px 20px;font-size:15px;border-radius:10px}
+.hero-cta .btn-brass{box-shadow:0 8px 22px rgba(43,178,76,.3)}
+.hero-hint{color:var(--slate);max-width:520px;margin-top:-6px}
+.coach{position:fixed;z-index:65;left:calc(252px + (100vw - 252px) / 2);translate:-50% 0;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:min(700px, calc(100vw - 252px - 300px));background:#fff;color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:14px;box-shadow:0 16px 44px rgba(20,24,28,.18);padding:12px 12px 12px 16px;display:flex;align-items:center;gap:14px}
+.coach.new{animation:coachIn .45s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes coachIn{from{opacity:0;transform:translateY(18px)}}
+body.focus .coach{left:50%;width:min(700px, calc(100vw - 300px))}
+.coach .cl{display:flex;flex-direction:column;gap:6px;flex:none}
+.coach .cs{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brass-deep);white-space:nowrap}
+.cdots{display:flex;gap:3px}
+.cdots i{width:12px;height:3px;border-radius:2px;background:var(--line)}
+.cdots i.on{background:var(--brass)}
+.coach p{flex:1;font-size:13.5px;line-height:1.4;margin:0;color:var(--text)}
+.coach .btn{flex:none;padding:9px 14px;font-size:13.5px;white-space:nowrap}
+.coach .btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.coach .cx{flex:none;background:none;border:0;color:var(--slate);font-size:15px;padding:6px;border-radius:6px}
+.coach .cx:hover{background:var(--line-2)}
+body.coach-on #main{padding-bottom:150px}
+body.coach-on .today-main{height:calc(100vh - 190px);min-height:560px}
+@media (max-width:900px){
+  .coach{left:10px;right:10px;translate:none;width:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));flex-wrap:wrap;gap:8px 10px;padding:10px 10px 10px 14px}
+  body.focus .coach{left:10px;width:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .coach .cl{flex-direction:row;align-items:center;gap:8px;flex:1 1 auto}
+  .coach p{flex:1 1 100%;order:3;font-size:13px}
+  .coach .btn{order:4;flex:1 1 auto;justify-content:center}
+  .coach .cx{order:2}
+  body.coach-on .today-main{height:calc(100svh - 300px);min-height:440px}
+  body.coach-on #main{padding-bottom:200px}
+}
+
 /* light story card headers */
 .sc-head{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,#fff),#fff 85%);color:var(--ink);border-bottom:1px solid var(--line-2)}
 .sc-head .bigic{color:var(--c);opacity:.22}
@@ -809,6 +841,7 @@ h1{letter-spacing:-.025em}
 <div class="guide-bg" id="guide-bg" hidden></div>
 <aside class="guide" id="guide" aria-label="Reviewer guide" aria-hidden="true"></aside>
 <div id="overlay"></div>
+<div id="coach"></div>
 
 <script>
 const DATA = {
@@ -1379,6 +1412,32 @@ const WEEK_HITS = {cfo:[0,1,0,2,0,1,1], ceo:[1,0,0,1,0,0,1], cmo:[0,0,1,0,0,1,0]
 function weekBars(p){ const v = WEEK_HITS[p.id] || [0,0,0,0,0,0,0], mx = Math.max(...v, 1), peak = v.indexOf(mx);
   return `<div class="wchart"><span class="eyebrow">Direct hits by day</span><div class="wbars" role="img" aria-label="Direct hits per day: ${DAYS.map((d,i)=>d+" "+v[i]).join(", ")}">${v.map((n,i)=>`<div class="wb" data-tip="${esc(DAYS[i])}: ${n} ${n===1?"hit":"hits"}"><span class="wv">${i===peak?n:""}</span><i style="height:${Math.max(n/mx*100, 3)}%;animation-delay:${i*0.06}s" class="${n?"":"zero"}"></i><small>${esc(DAYS[i].split(" ")[0])}</small></div>`).join("")}</div></div>`; }
 
+/* ---------- guided tour bar: tells a first-time reviewer what to do next ---------- */
+const TOUR_N = 7;
+function coachStep(r){
+  const p = P();
+  if (r === "start") { const built = (S.built[p.id] ?? 0) >= p.profile_sources.length;
+    return [
+      {n:1, t:"Pick a company to set up its brief. Kaveri Auto Components is the CFO example.", b:"Start as Kaveri →", a:'data-co="cfo"'},
+      {n:1, t:`Confirm the company and who reads the brief: ${p.name}, ${p.role}.`, b:"Build the profile →", a:'data-ob="2"'},
+      {n:2, t: built ? "The profile is drafted from public filings. Untick anything wrong, then continue." : "Radius is reading the company's filings to draft its exposures…", b:"Show the map →", a:'data-ob="3"', off:!built},
+      {n:2, t:"Every story is checked against this map. Tap a node to see the terms Radius watches.", b:"Next: delivery →", a:'data-ob="4"'},
+      {n:3, t:"Choose how and when the brief arrives.", b:"Finish setup →", a:'data-ob="5"'},
+      {n:3, t:"Setup is done. Jump to the next morning.", b:`Skip to ${S.set.time} am →`, a:'data-go="morning"'}
+    ][S.ob]; }
+  if (r === "morning") return {n:4, t:"The brief arrives as a WhatsApp nudge. Tap the notification to open it.", b:"Open the brief →", a:'data-unlock="1"'};
+  if (r === "today") return {n:5, t:"Swipe or use ‹ › to move through the cards. On a story, try Why me?, Sources and Ask.", b:"Next: the Desk →", a:'data-go="desk"'};
+  if (r === "desk") return {n:6, t:"The full picture: 7-day trends, every matched story, and what the filter dropped.", b:"Next: weekly note →", a:'data-go="weekly"'};
+  if (r === "weekly") return {n:7, t:"Sent every Sunday, even on quiet weeks. That's the tour: open the Guide to switch executives or replay.", b:"Open the Guide", a:'data-coach-guide="1"'};
+  return {n:0, t:"You're off the guided tour. Explore freely, or go back to today's brief.", b:"Back to Today →", a:'data-go="today"'};
+}
+function coachHTML(r){
+  if (S.coachOff || S.guide || S.sheet) return "";
+  const s = coachStep(r); if (!s) return "";
+  const key = r + "|" + S.ob + "|" + S.pid, fresh = key !== S.coachKey; S.coachKey = key;
+  return `<div class="coach ${fresh ? "new" : ""}" role="status" aria-live="polite"><div class="cl">${s.n ? `<span class="cs">Step ${s.n} of ${TOUR_N}</span><span class="cdots" aria-hidden="true">${Array.from({length:TOUR_N}, (_, i) => `<i class="${i < s.n ? "on" : ""}"></i>`).join("")}</span>` : `<span class="cs">Guided tour</span>`}</div><p>${esc(s.t)}</p><button class="btn btn-brass" ${s.a} ${s.off ? "disabled" : ""}>${esc(s.b)}</button><button class="cx" data-coach-off aria-label="Hide the guided tour">✕</button></div>`;
+}
+
 /* ---------- first-run onboarding ---------- */
 const OB_STEPS = ["Company","Profile","Map","Delivery"];
 function obProgress(i){ return `<ol class="obp" aria-label="Setup progress">${OB_STEPS.map((s,k)=>`<li class="${k+1<i?"done":k+1===i?"on":""}"><span>${k+1<i?"✓":k+1}</span>${s}</li>`).join("")}</ol>`; }
@@ -1390,13 +1449,14 @@ function obLanding(){ const q = (S.findQ||"").trim().toLowerCase(); const res = 
     <span class="eyebrow" style="color:var(--brass)">Only the news inside your company's radius</span>
     <h1>From 1,000+ news items a day to the few that touch your <span class="rot" id="rot">${ROT[ROTI.i % ROT.length]}</span>, and why.</h1>
     <p class="lede">Trusted papers give the big picture. Radius catches what they miss and links it to your own suppliers, customers, lenders and regulators.</p>
+    <div class="hero-cta"><button class="btn btn-brass btn-lg" data-co="cfo">Start the 3-minute demo →</button><button class="btn btn-ghost btn-lg" data-skip="cfo">Skip to the 7:30 am brief</button></div>
+    <p class="small hero-hint">You'll set up a fictional CFO's company, get her morning alert, swipe the brief, and open the Desk. A step bar at the bottom shows what to do next.</p>
     <div class="facts"><div class="fact"><b data-cu>1,142</b><span>items scanned today</span></div><div class="fact"><b data-cu>186</b><span>stories after grouping</span></div><div class="fact"><b data-cu>5</b><span>alerts for one CFO</span></div></div>
-    <div class="find"><label for="find">Set up your brief: find your company</label>
+    <div class="find"><label for="find">Or set up a different sample company</label>
       <input id="find" type="search" autocomplete="off" placeholder="Company name, e.g. Kaveri" value="${esc(S.findQ||"")}">
       <div class="find-res">${res.length ? res.map(p=>`<button data-co="${p.id}"><span class="logo" style="width:34px;height:34px;font-size:12px">${esc(p.company_details.logo_initials)}</span><span><b>${esc(CO(p))}</b><small>${esc(p.company_line)}</small></span><span class="go">→</span></button>`).join("") : `<p class="small" style="color:#C9D1E0;padding:8px 4px">No sample company matches. Try Kaveri, Arogya or Nimbus.</p>`}</div>
       <span class="small" style="color:#8E9AB0">Three fictional sample companies are available in this prototype.</span>
     </div>
-    <button class="linkbtn light" data-skip="cfo">Skip setup and open Priya's brief (CFO) →</button>
   </div>
   ${liveHTML()}
   <div class="ticker" aria-hidden="true"><div class="ticker-in">${[0,1].map(()=>["Customs notifications","DGTR findings","RBI circulars","SEBI orders","NSE and BSE filings","Credit rating rationales","Auto trade press","Pharma trade press","Regional dailies","Port and shipping bulletins","USFDA letters","Ministry notices"].map(x=>`<span>${x}</span>`).join("")).join("")}</div></div>
@@ -1818,6 +1878,7 @@ function render(){
   const g = $("#guide"); g.classList.toggle("open", S.guide); g.setAttribute("aria-hidden", String(!S.guide)); $("#guide-bg").hidden = !S.guide;
   $("#guide-btn").setAttribute("aria-expanded", String(S.guide)); $("#guide-btn").classList.toggle("seen", S.guideSeen);
   g.innerHTML = guideHTML(r);
+  const ch = coachHTML(r); $("#coach").innerHTML = ch; document.body.classList.toggle("coach-on", !!ch);
   if (r === "start" && S.ob === 2) animateBuild();
 }
 
@@ -1895,15 +1956,18 @@ function pick(pid){ S.pid = pid; const f = firstAlert(pid); S.story = f.story; S
 function finishSetup(pid){ pick(pid); S.built[pid] = P().profile_sources.length; S.onboarded = true; }
 
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-go],[data-ob],[data-co],[data-skip],[data-set],[data-persona],[data-replay],[data-guide-close],[data-guide-story],[data-open],[data-hide],[data-confirm],[data-node],[data-ex],[data-card],[data-why],[data-sheet],[data-sheet-close],[data-desk-f],[data-desk-sel],[data-missed],#guide-btn,#guide-bg,#quiet-app,#unlock,#card-prev,#card-next,#ask-send,#try-run");
+  const el = e.target.closest("[data-unlock],[data-coach-guide],[data-coach-off],[data-go],[data-ob],[data-co],[data-skip],[data-set],[data-persona],[data-replay],[data-guide-close],[data-guide-story],[data-open],[data-hide],[data-confirm],[data-node],[data-ex],[data-card],[data-why],[data-sheet],[data-sheet-close],[data-desk-f],[data-desk-sel],[data-missed],#guide-btn,#guide-bg,#quiet-app,#unlock,#card-prev,#card-next,#ask-send,#try-run");
   if (!el) return;
   const d = el.dataset;
+  if (d.unlock) return unlock();
+  if (d.coachGuide) { S.guide = true; S.guideSeen = true; return render(); }
+  if (d.coachOff !== undefined) { S.coachOff = true; return render(); }
   if (el.id === "guide-btn") { S.guide = !S.guide; S.guideSeen = true; return render(); }
   if (el.id === "guide-bg" || d.guideClose !== undefined) { S.guide = false; return render(); }
   if (d.guideStory) { S.story = d.guideStory; return render(); }
   if (d.persona) { finishSetup(d.persona); S.guide = false; return go("today"); }
   if (d.replay) { S.guide = false;
-    if (d.replay === "setup") { S.ob = 0; S.findQ = ""; return go("start"); }
+    if (d.replay === "setup") { S.ob = 0; S.findQ = ""; S.coachOff = false; return go("start"); }
     if (d.replay === "morning") return go("morning");
     S.quiet = !S.quiet; S.card = 0; return route()==="today" ? render() : go("today"); }
   if (d.co) { pick(d.co); S.built[d.co] = 0; S.ob = 1; return go("start"); }
