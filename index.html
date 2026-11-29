@@ -1,0 +1,1962 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Radius</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: boardroom app. Sticky navy bar, journey rail left, content centre, "through her eyes" lens right. Single deliberate light theme. */
+:root{
+  /* Feedly-style: white workspace, light grey chrome, charcoal text, one green accent */
+  --ink:#1F2328; --ink-2:#2B3036; --ink-3:#3A4048;
+  --ivory:#F6F7F9; --paper:#FFFFFF; --line:#E3E6EA; --line-2:#EEF0F3;
+  --brass:#2BB24C; --brass-deep:#1E8E3A; --brass-soft:#E7F6EB;
+  --slate:#5F6B7A; --text:#1F2328;
+  --ox:#D64545; --ox-soft:#FCEBEB; --forest:#1E8E3A; --forest-soft:#E7F6EB;
+  --amber:#B7791F; --amber-soft:#FDF3E1;
+  --serif:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sans:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r:10px; --shadow:0 1px 2px rgba(20,24,28,.06), 0 6px 20px rgba(20,24,28,.06);
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--ivory)}
+body{margin:0;font-family:var(--sans);font-size:15px;line-height:1.55;color:var(--text)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--ink)}
+h1,h2,h3{font-family:var(--serif);color:var(--ink);text-wrap:balance;margin:0;font-weight:600}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.12}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2}
+h3{font-size:18px;line-height:1.3}
+p{margin:0}
+button{font:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:6px}
+.eyebrow{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass-deep);font-weight:600}
+.muted{color:var(--slate)}
+.small{font-size:13px}
+.serif-i{font-family:var(--serif);font-style:italic}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--ink);color:#fff}
+.top-in{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1440px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:.01em;background:none;border:0;color:#fff;padding:0}
+.brand-mark{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--brass);display:grid;place-items:center}
+.brand-mark i{width:8px;height:8px;border-radius:50%;background:var(--brass)}
+.top-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.top-nav button{background:none;border:0;color:#C9D1E0;padding:7px 10px;border-radius:7px;font-size:13.5px}
+.top-nav button:hover{color:#fff;background:var(--ink-2)}
+.top-nav button.on{color:#fff;background:var(--ink-2)}
+.switch{display:flex;align-items:center;gap:8px;font-size:13px;color:#C9D1E0}
+.switch select{font:inherit;font-size:13px;background:var(--ink-2);color:#fff;border:1px solid var(--ink-3);border-radius:7px;padding:6px 8px;max-width:240px}
+.toggle{display:inline-flex;align-items:center;gap:8px;background:var(--ink-2);border:1px solid var(--ink-3);color:#fff;border-radius:999px;padding:5px 12px 5px 6px;font-size:13px}
+.toggle .knob{width:30px;height:18px;border-radius:999px;background:var(--ink-3);position:relative;transition:background .2s}
+.toggle .knob::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle[aria-pressed="true"] .knob{background:var(--brass)}
+.toggle[aria-pressed="true"] .knob::after{transform:translateX(12px)}
+.banner{background:var(--brass-soft);color:var(--brass-deep);font-size:12.5px;text-align:center;padding-block:6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* shell */
+.shell{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr) 290px;gap:28px;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.shell.nolens{grid-template-columns:230px minmax(0,1fr)}
+.rail{position:sticky;top:96px;align-self:start}
+.rail ol{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:s}
+.rail li button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;background:none;border:0;padding:7px 8px;border-radius:8px;color:var(--slate);font-size:13.5px}
+.rail li button:hover{background:var(--line-2);color:var(--ink)}
+.rail .n{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;font-variant-numeric:tabular-nums;flex:none;background:var(--paper)}
+.rail li.done .n{background:var(--ink);border-color:var(--ink);color:#fff}
+.rail li.on button{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+.rail li.on .n{background:var(--brass);border-color:var(--brass);color:#fff}
+.rail .demo{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:auto}
+main{min-width:0}
+.lens{position:sticky;top:96px;align-self:start}
+
+/* generic */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:22px}
+.stack{display:flex;flex-direction:column;gap:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:10px 16px;font-weight:600;font-size:14px;border:1px solid transparent}
+.btn-brass{background:var(--brass);color:#fff}
+.btn-brass:hover{background:var(--brass-deep)}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ink:hover{background:var(--ink-2)}
+.btn-ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--brass)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 10px;letter-spacing:.02em;white-space:nowrap}
+.tag-brass{background:var(--brass-soft);color:var(--brass-deep)}
+.tag-slate{background:var(--line-2);color:var(--slate)}
+.tag-forest{background:var(--forest-soft);color:var(--forest)}
+.tag-ox{background:var(--ox-soft);color:var(--ox)}
+.tag-ink{background:var(--ink);color:#fff}
+.tag-line{border:1px solid var(--line);color:var(--slate);background:var(--paper)}
+.chip{display:inline-block;font-size:12px;background:var(--ivory);border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--slate)}
+.rule{height:1px;background:var(--line);border:0;margin:0}
+.brass-rule{width:48px;height:2px;background:var(--brass);border:0;margin:0}
+.screen-tag{margin-bottom:14px}
+.foot-nav{display:flex;justify-content:space-between;gap:12px;margin-top:30px;flex-wrap:wrap}
+.lede{font-size:17px;color:var(--slate);max-width:62ch}
+
+/* avatars */
+.av{border-radius:50%;display:grid;place-items:center;font-family:var(--serif);color:#fff;flex:none;position:relative;background:radial-gradient(120% 120% at 30% 20%,var(--ink-3),var(--ink));box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px var(--brass)}
+.av.sm{width:40px;height:40px;font-size:15px}
+.av.md{width:64px;height:64px;font-size:22px}
+.av.lg{width:112px;height:112px;font-size:38px}
+.logo{width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--brass);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:15px;letter-spacing:.04em;flex:none;border:1.5px solid var(--brass)}
+.fict{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font-family:var(--sans);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;background:var(--paper);color:var(--slate);border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;border-radius:16px;overflow:hidden;position:relative}
+.hero-in{position:relative;padding:48px 40px;display:flex;flex-direction:column;gap:20px;max-width:720px}
+.hero h1{color:#fff}
+.hero .lede{color:#C9D1E0}
+.hero svg.bg{position:absolute;right:-40px;top:0;height:100%;opacity:.9}
+.facts{display:flex;gap:28px;flex-wrap:wrap}
+.fact b{display:block;font-family:var(--serif);font-size:30px;color:var(--brass);font-weight:600;font-variant-numeric:tabular-nums}
+.fact span{font-size:13px;color:#C9D1E0}
+
+/* persona cards */
+.pcard{text-align:left;display:flex;flex-direction:column;gap:14px;padding:24px;transition:transform .18s, box-shadow .18s, border-color .18s;color:inherit}
+.pcard:hover{transform:translateY(-3px);border-color:var(--brass);box-shadow:0 10px 30px rgba(20,24,28,.12)}
+.pcard.sel{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass)}
+.pcard .pain{font-size:13.5px;color:var(--slate);border-left:2px solid var(--brass);padding-left:10px}
+
+/* company */
+.banner-art{border-radius:14px;overflow:hidden;position:relative;line-height:0}
+.banner-art svg{width:100%;height:auto;display:block}
+.banner-art .over{position:absolute;left:24px;bottom:20px;display:flex;align-items:center;gap:14px;line-height:1.3}
+.banner-art .over h2{color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.tile{padding:14px}
+.tile b{display:block;font-family:var(--serif);font-size:19px;color:var(--ink);font-weight:600}
+.tile span{font-size:12px;color:var(--slate);text-transform:uppercase;letter-spacing:.08em}
+
+/* profile build */
+.docs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.doc{padding:14px;display:flex;flex-direction:column;gap:8px;min-height:112px}
+.doc .ic{width:28px;height:34px;border:1.5px solid var(--slate);border-radius:3px;position:relative}
+.doc .ic::after{content:"";position:absolute;left:5px;right:5px;top:8px;height:12px;background:repeating-linear-gradient(var(--line) 0 2px,transparent 2px 5px)}
+.doc.reading{border-color:var(--brass)}
+.doc.done .ic{border-color:var(--forest)}
+.state{font-size:12px;font-weight:600}
+.exp-row{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,1.6fr) auto;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--line-2)}
+.exp-row:first-child{border-top:0}
+.exp-row .chips{display:flex;gap:6px;flex-wrap:wrap}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--forest);font-weight:600;background:none;border:0;padding:4px}
+.check .bx{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--forest);display:grid;place-items:center;background:var(--forest);color:#fff;font-size:12px}
+.check.off{color:var(--slate)}
+.check.off .bx{background:var(--paper);border-color:var(--line);color:transparent}
+
+/* map */
+.map-wrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start}
+.map svg{width:100%;height:auto;display:block}
+.map .node{cursor:pointer}
+.map .node:hover circle.ring,.map .node.on circle.ring{stroke:var(--brass);stroke-width:2.5}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--slate)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+
+/* brief */
+.funnel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.funnel div{padding:16px 18px;background:var(--paper);position:relative}
+.funnel div+div{border-left:1px solid var(--line)}
+.funnel div:last-child{background:var(--ink);color:#fff}
+.funnel b{display:block;font-family:var(--serif);font-size:28px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.funnel div:last-child b{color:var(--brass)}
+.funnel span{font-size:12.5px;color:var(--slate)}
+.funnel div:last-child span{color:#C9D1E0}
+.alert{display:flex;flex-direction:column;gap:10px;padding:20px 22px;border-left:3px solid var(--ox);text-align:left;width:100%;color:inherit;transition:box-shadow .18s, transform .18s}
+.alert:hover{box-shadow:0 10px 28px rgba(20,24,28,.12);transform:translateY(-2px)}
+.alert.quiet{border-left-color:var(--line)}
+.alert h3{font-size:18.5px}
+.touch{display:flex;gap:10px;align-items:flex-start;background:var(--brass-soft);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--ink)}
+.touch .tag{flex:none}
+.worth{font-size:13.5px;color:var(--slate)}
+.worth b{color:var(--ink)}
+.empty{text-align:center;padding:56px 24px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.empty .big{font-family:var(--serif);font-size:24px;color:var(--ink)}
+
+/* chain */
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;position:relative}
+.link{padding:18px;position:relative;display:flex;flex-direction:column;gap:8px;min-width:0}
+.link .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);font-weight:600}
+.link p{font-size:15px;color:var(--ink);font-weight:500}
+.link .src{font-size:12px;color:var(--slate);margin-top:auto}
+.link + .link::before{content:"";position:absolute;left:-22px;top:50%;width:18px;height:2px;background:var(--brass)}
+.link + .link::after{content:"";position:absolute;left:-9px;top:calc(50% - 4px);border-left:7px solid var(--brass);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.link.end{background:var(--ink);border-color:var(--ink)}
+.link.end .k{color:var(--brass)}
+.link.end p{color:#fff}
+.note{display:flex;gap:12px;align-items:flex-start;border-radius:10px;padding:14px 16px}
+.note-amber{background:var(--amber-soft);color:#5B3D0C}
+.note-forest{background:var(--forest-soft);color:#1F4A36}
+.note-slate{background:var(--line-2);color:var(--slate)}
+.note b{white-space:nowrap}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* sources */
+.src-list{display:flex;flex-direction:column}
+.src-item{display:flex;gap:12px;align-items:center;padding:14px 18px;border-top:1px solid var(--line-2)}
+.src-item:first-child{border-top:0}
+.src-item .num{width:26px;height:26px;border-radius:50%;background:var(--ivory);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--slate);flex:none}
+.dispute{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dispute .card{padding:18px;border-top:3px solid var(--ox)}
+.dispute .card:last-child{border-top-color:var(--slate)}
+
+/* others */
+.other{padding:20px;display:flex;flex-direction:column;gap:12px}
+.other.none{background:var(--ivory);box-shadow:none}
+.other .co{display:flex;gap:12px;align-items:center}
+
+/* team */
+.mail{overflow:hidden}
+.mail-head{background:var(--ivory);padding:14px 18px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.mail-head label{color:var(--slate);font-size:13px}
+.mail-head select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:var(--paper);max-width:100%}
+.mail textarea{width:100%;border:0;padding:18px;font:inherit;font-size:14.5px;min-height:170px;resize:vertical;color:var(--text);background:var(--paper)}
+.mail-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+
+/* weekly */
+.email{max-width:640px}
+.email-top{background:var(--ink);color:#fff;padding:20px 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-radius:var(--r) var(--r) 0 0}
+.email-top .serif-i{color:var(--brass);font-size:18px}
+.email-body{padding:24px;display:flex;flex-direction:column;gap:16px}
+.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat3 div{background:var(--ivory);border-radius:8px;padding:12px}
+.stat3 b{display:block;font-family:var(--serif);font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat3 span{font-size:12px;color:var(--slate)}
+
+/* try */
+.try textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:14px;font:inherit;font-size:15px;min-height:96px;resize:vertical;background:var(--paper)}
+.ex{background:var(--paper);border:1px dashed var(--brass);color:var(--brass-deep);border-radius:999px;padding:5px 12px;font-size:13px}
+.ex:hover{background:var(--brass-soft)}
+
+/* lens */
+.lens-card{padding:20px;display:flex;flex-direction:column;gap:14px;border-top:3px solid var(--brass)}
+.lens-card dl{margin:0;display:flex;flex-direction:column;gap:12px}
+.lens-card dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);font-weight:600}
+.lens-card dd{margin:2px 0 0;font-size:14px;color:var(--ink)}
+.lens-card dd.do{display:flex;gap:8px;font-weight:600}
+.lens-card dd.do::before{content:"\2192";color:var(--brass)}
+.lens-tip{font-size:12.5px;color:var(--slate);padding:12px 4px}
+
+/* timeline */
+.tl{position:relative;display:flex;flex-direction:column;gap:0;margin-left:10px}
+.tl::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl-item{position:relative;padding:0 0 22px 34px;text-align:left;background:none;border:0;color:inherit}
+.tl-item::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:var(--paper);border:2px solid var(--brass)}
+.tl-item:hover h3{color:var(--brass-deep)}
+.tl-item .when{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass-deep);font-weight:600}
+
+/* how */
+.how{display:flex;flex-direction:column;gap:0}
+.how-step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line-2)}
+.how-step:first-child{border-top:0}
+.how-step .n{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--brass);display:grid;place-items:center;font-family:var(--serif);font-weight:600}
+.how-step.gpt .n{background:var(--brass);color:#fff}
+
+/* exec view */
+.phone{max-width:400px;margin:0 auto;border:10px solid var(--ink);border-radius:36px;background:var(--ivory);padding:18px 14px 28px;box-shadow:0 20px 60px rgba(20,24,28,.25);min-height:640px}
+.notif{background:#E8F5E9;border:1px solid #CFE8D2;border-radius:14px;padding:10px 12px;font-size:13px;display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;color:#1B3A24}
+.notif .wa{width:26px;height:26px;border-radius:7px;background:#2E7D4F;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+body.exec .shell{grid-template-columns:minmax(0,1fr)}
+.banner-art::after{content:"";position:absolute;inset:40% 0 0 0;background:linear-gradient(transparent,rgba(15,18,22,.92));pointer-events:none}
+.banner-art .over{z-index:1}
+body.exec .phone .grid3,body.exec .phone .grid2,body.exec .phone .chain,body.exec .phone .dispute{grid-template-columns:1fr}
+body.exec .phone .funnel{grid-template-columns:1fr 1fr}
+body.exec .phone .funnel div:nth-child(3){border-left:0;border-top:1px solid var(--line)}
+body.exec .phone .funnel div:nth-child(4){border-top:1px solid var(--line)}
+body.exec .phone .funnel b{font-size:22px}
+body.exec .phone .link + .link::before,body.exec .phone .link + .link::after{display:none}
+body.exec .phone h1{font-size:26px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:80;max-width:calc(100% - 32px)}
+.toast b{color:var(--brass)}
+
+.fade{animation:fade .35s ease both}
+@keyframes fade{from{opacity:.001;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+footer{max-width:1440px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font-size:12.5px;color:var(--slate);border-top:1px solid var(--line)}
+
+@media (max-width:1180px){
+  .shell,.shell.nolens{grid-template-columns:210px minmax(0,1fr)}
+  .lens{grid-column:2;position:static}
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero svg.bg{opacity:.3}
+}
+@media (max-width:860px){
+  .shell,.shell.nolens{grid-template-columns:minmax(0,1fr);gap:18px;padding-block:16px 48px}
+  .rail{position:static;overflow-x:auto;margin:0 -4px}
+  .rail .eyebrow{display:none}
+  .rail ol{flex-direction:row;gap:4px;margin:0;padding:2px 4px}
+  .rail li button{white-space:nowrap;padding:6px 10px}
+  .rail .demo{display:none}
+  .lens{grid-column:1}
+  .grid3,.grid2,.docs,.map-wrap,.dispute{grid-template-columns:minmax(0,1fr)}
+  .chain{grid-template-columns:minmax(0,1fr);gap:22px}
+  .link + .link::before{left:50%;top:-16px;width:2px;height:12px}
+  .link + .link::after{left:calc(50% - 4px);top:-7px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--brass);border-bottom:0}
+  .funnel{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .funnel div:nth-child(3){border-left:0;border-top:1px solid var(--line)}
+  .funnel div:nth-child(4){border-top:1px solid var(--line)}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .exp-row{grid-template-columns:minmax(0,1fr) auto}
+  .exp-row .chips{grid-column:1 / -1}
+  .hero-in{padding:32px 22px}
+  .hero svg.bg{opacity:.35}
+  .top-nav{margin-left:0;width:100%}
+  .stat3{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ===== executive phone app: one card per story ===== */
+.stage{display:grid;grid-template-columns:auto 300px;gap:44px;justify-content:center;align-items:start}
+.phone2{width:390px;height:780px;max-height:calc(100svh - 150px);min-height:620px;border:10px solid #15181C;border-radius:46px;background:#15181C;box-shadow:0 30px 80px rgba(20,24,28,.35);position:relative}
+.scr{position:absolute;inset:0;border-radius:36px;overflow:hidden;background:var(--ivory);display:flex;flex-direction:column}
+.sbar{display:flex;justify-content:space-between;padding:10px 24px 4px;font-size:12px;color:var(--ink);flex:none;font-variant-numeric:tabular-nums}
+.appbar{display:flex;justify-content:space-between;align-items:center;padding:6px 14px 8px;flex:none}
+.brand-s{display:flex;gap:7px;align-items:center;font-family:var(--serif);font-weight:600;font-size:16px;color:var(--ink)}
+.brand-mark.sm{width:20px;height:20px}.brand-mark.sm i{width:6px;height:6px}
+.pager{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--slate);font-variant-numeric:tabular-nums}
+.pager button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:17px;line-height:1;display:grid;place-items:center;padding:0}
+.pager button:disabled{opacity:.35;cursor:default}
+.prog{display:flex;gap:4px;padding:0 14px 10px;flex:none}
+.prog i{flex:1;height:3px;border-radius:2px;background:var(--line)}
+.prog i.on{background:var(--brass)}
+.deck{flex:1;min-height:0;padding:0 10px 10px;display:flex;touch-action:pan-y}
+.sc{flex:1;min-width:0;background:var(--paper);border-radius:20px;box-shadow:0 6px 24px rgba(20,24,28,.12);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
+.sc.in-r{animation:inr .28s ease both}.sc.in-l{animation:inl .28s ease both}
+@keyframes inr{from{opacity:.001;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes inl{from{opacity:.001;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.sc-head{position:relative;flex:none;padding:14px 16px 16px;color:#fff;background:linear-gradient(135deg,var(--ink) 15%,color-mix(in srgb,var(--c) 72%,var(--ink)));overflow:hidden;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.sc-head .bigic{position:absolute;right:-16px;bottom:-20px;width:128px;height:128px;opacity:.16;color:#fff}
+.pills{display:flex;gap:6px;flex-wrap:wrap;position:relative}
+.pill{font-size:10.5px;font-weight:600;letter-spacing:.04em;border-radius:999px;padding:2px 8px;background:rgba(255,255,255,.15);color:#fff;white-space:nowrap}
+.pill-ox{background:#C24A55}
+.pill-gold{background:var(--brass)}
+.sc-fig{position:relative}
+.sc-fig b{display:block;font-family:var(--serif);font-size:36px;line-height:1;color:#A8E6B8;font-weight:600;font-variant-numeric:tabular-nums}
+.sc-fig span{font-size:12.5px;color:#DCE2EC;display:block;margin-top:4px}
+.sc-body{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:11px;overscroll-behavior:contain}
+.sc-body h3{font-size:18px;line-height:1.28}
+.sc-sum{font-size:14px;color:var(--text)}
+.sc-ctx{font-size:13px;color:var(--slate)}
+.sc-ctx b{color:var(--ink);font-weight:600;margin-right:4px}
+.sc-meta{font-size:11.5px;color:var(--slate);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sc-for{background:var(--brass-soft);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.sc-for p{font-size:14.5px;color:var(--ink);font-weight:500}
+.sc-math{font-size:11.5px;color:var(--brass-deep)}
+.sc-lbl{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);font-weight:600}
+.sc-ask{border-left:2px solid var(--brass);padding-left:10px;display:flex;flex-direction:column;gap:2px}
+.sc-ask p{font-size:13.5px;color:var(--ink)}
+.sc-why{display:flex;flex-direction:column;gap:10px;background:var(--ivory);border-radius:12px;padding:12px}
+.mchain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.mchain li{position:relative;padding:0 0 10px 20px;font-size:13px;color:var(--ink)}
+.mchain li::before{content:"";position:absolute;left:2px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--brass)}
+.mchain li:not(:last-child)::after{content:"";position:absolute;left:6px;top:15px;bottom:0;width:1px;background:var(--brass)}
+.mchain li:last-child{padding-bottom:0}
+.mchain li:last-child::before{background:var(--ink)}
+.mchain small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate);font-weight:600}
+.dates{display:flex;gap:6px;flex-wrap:wrap}
+.date{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 9px;font-size:12px;color:var(--slate)}
+.date b{display:block;color:var(--ink);font-size:11.5px}
+.mini-note{border-radius:10px;padding:8px 10px;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+.sc-act{flex:none;display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line-2);background:var(--paper)}
+.sc-act button{flex:1;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:9px 6px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.sc-act button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sc-act button.done{background:var(--forest);border-color:var(--forest);color:#fff}
+.linkbtn{background:none;border:0;padding:0;color:var(--slate);font-size:12px;text-decoration:underline;align-self:flex-start}
+.sc-intro .sc-head,.sc-end .sc-head{min-height:0;background:linear-gradient(150deg,var(--ink),var(--ink-3))}
+.sc-intro h2,.sc-end h2{color:#fff;font-size:26px}
+.sc-intro .sc-head p,.sc-end .sc-head p{color:#DCE2EC;font-size:14px}
+.mfun{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;color:#C9D1E0;align-items:center}
+.mfun b{color:#A8E6B8;font-weight:600}
+.toc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.toc button{width:100%;display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--line-2);padding:11px 2px;color:var(--ink);font-size:13.5px}
+.toc li:first-child button{border-top:0}
+.toc i{width:9px;height:9px;border-radius:50%}
+.toc b{font-family:var(--serif);font-size:14px;color:var(--brass-deep);white-space:nowrap}
+.toc small{display:block;color:var(--slate);font-size:11px}
+.endstats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.endstats div{background:var(--ivory);border-radius:10px;padding:10px}
+.endstats b{display:block;font-family:var(--serif);font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+.endstats span{font-size:11.5px;color:var(--slate)}
+.lock{flex:1;display:flex;flex-direction:column;align-items:center;padding:24px 14px 18px;gap:4px;color:#fff;background:radial-gradient(120% 70% at 50% 0%,var(--ink-3),var(--ink) 60%,#0E1013);position:relative;overflow:hidden}
+.lock::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;border:1px solid rgba(43,178,76,.25);top:-140px;left:50%;transform:translateX(-50%)}
+.lock .t{font-family:var(--serif);font-size:68px;line-height:1;margin-top:26px;position:relative}
+.lock .d{font-size:14px;color:#C9D1E0;margin-bottom:30px;position:relative}
+.ln{width:100%;text-align:left;background:rgba(255,255,255,.13);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:12px 14px;color:#fff;display:flex;gap:10px;font-size:13px;position:relative;animation:up .5s .2s ease both}
+.ln:hover{background:rgba(255,255,255,.2)}
+.ln .wa{width:32px;height:32px;border-radius:9px;background:#2E7D4F;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.ln small{color:#C9D1E0;font-size:11.5px}
+.ln .fg{color:#A8E6B8;font-weight:600}
+.lock .hint{margin-top:auto;font-size:12px;color:#9AA6BA;position:relative}
+.tabbar{flex:none;display:flex;border-top:1px solid var(--line);background:var(--paper);padding:6px 6px 10px}
+.tabbar button{flex:1;background:none;border:0;padding:6px;font-size:11.5px;color:var(--slate);display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabbar button.on{color:var(--ink);font-weight:600}
+.tabbar button.on svg{color:var(--brass-deep)}
+.tabbar svg{width:20px;height:20px}
+.scr-scroll{flex:1;min-height:0;overflow-y:auto;padding:6px 14px 18px}
+.scr-scroll h1{font-size:26px}.scr-scroll h2{font-size:22px}
+.scr-scroll .chain,.scr-scroll .grid2,.scr-scroll .grid3{grid-template-columns:minmax(0,1fr)}
+.scr-scroll .link + .link::before,.scr-scroll .link + .link::after{display:none}
+.scr-scroll .stat3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.scr-scroll .stat3 b{font-size:19px}
+.sheet-bg{position:absolute;inset:0;background:rgba(15,18,22,.45);z-index:5;animation:fade .2s both;border:0;padding:0;width:100%}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-radius:22px 22px 0 0;padding:10px 16px 18px;display:flex;flex-direction:column;gap:12px;max-height:80%;overflow-y:auto;animation:up .25s ease both}
+@keyframes up{from{transform:translateY(40px);opacity:.001}to{transform:none;opacity:1}}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);align-self:center}
+.sheet textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:13.5px;min-height:170px;resize:vertical;color:var(--text)}
+.sheet select{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;background:var(--paper)}
+.stage-notes{position:sticky;top:96px;display:flex;flex-direction:column;gap:14px}
+.anno{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.anno li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:13.5px}
+.anno .n{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--brass);display:grid;place-items:center;font-size:12px;font-weight:600}
+.whos{display:flex;flex-direction:column;gap:6px}
+.whos button{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 14px 4px 4px;font-size:13px;text-align:left;color:var(--ink)}
+.whos button.on{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass)}
+.whos .av.sm{width:30px;height:30px;font-size:12px;box-shadow:none}
+.hero-phone{position:absolute;right:56px;top:50%;transform:translateY(-50%) rotate(2.5deg);pointer-events:none}
+.phone2.mini{width:300px;height:610px;max-height:none;min-height:0}
+.phone2.mini .sc-body{overflow:hidden}
+.hero.has-phone{min-height:680px;display:flex;align-items:center}
+.hero.has-phone .hero-in{max-width:600px}
+.hero.has-phone svg.bg{display:none}
+.big-fig{display:block;font-family:var(--serif);font-size:40px;color:var(--ink);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.fig-line{font-size:13.5px;color:var(--slate)}
+.fig-line b{font-family:var(--serif);font-size:19px;color:var(--ink);margin-right:6px}
+.app-callout{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ink);color:#DCE2EC;border-radius:12px;padding:14px 18px}
+.app-callout b{color:#fff}
+/* ===== motion ===== */
+.deck{position:relative;padding-bottom:16px}
+.deck.stacked::before,.deck.stacked::after{content:"";position:absolute;border-radius:20px;background:var(--paper);border:1px solid var(--line);z-index:0}
+.deck.stacked::before{left:20px;right:20px;top:8px;bottom:8px;box-shadow:0 4px 14px rgba(20,24,28,.08)}
+.deck.stacked::after{left:32px;right:32px;top:14px;bottom:1px;opacity:.7}
+.deck .sc{position:relative;z-index:1;touch-action:pan-y;will-change:transform}
+.sc.dragging{transition:none!important;cursor:grabbing;user-select:none}
+.phone2:not(.mini) .sc{cursor:grab}
+.sc .swipe-tag{position:absolute;top:16px;z-index:3;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:8px;border:2px solid;opacity:0;pointer-events:none}
+.sc .swipe-tag.nx{right:14px;color:#A8E6B8;border-color:#A8E6B8;transform:rotate(8deg)}
+.sc .swipe-tag.pv{left:14px;color:#fff;border-color:#fff;transform:rotate(-8deg)}
+@keyframes open{from{opacity:.001;transform:translateY(70px) scale(.86);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes rise{from{opacity:.001;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:.001;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes lockup{to{transform:translateY(-105%);opacity:.4}}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:none}}
+@keyframes iconIn{from{opacity:0;transform:rotate(-40deg) scale(.6)}}
+@keyframes fill{from{transform:scaleX(0)}}
+@keyframes nudge{0%,100%{transform:none}30%{transform:translateX(-22px) rotate(-2deg)}60%{transform:translateX(8px) rotate(.6deg)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(43,178,76,0)}50%{box-shadow:0 0 0 7px rgba(43,178,76,.28)}}
+@keyframes shine{from{background-position:130% 0}to{background-position:-130% 0}}
+@keyframes bob{0%,100%{transform:translateY(-50%) rotate(2.5deg)}50%{transform:translateY(calc(-50% - 14px)) rotate(1deg)}}
+@keyframes toastIn{from{opacity:.001;transform:translate(-50%,18px) scale(.96)}}
+@keyframes nodeIn{from{opacity:0;transform:scale(.3)}}
+@keyframes draw{from{stroke-dashoffset:220}}
+@keyframes grow{from{opacity:.001;transform:scaleY(.85)}}
+.lock.leaving{animation:lockup .4s cubic-bezier(.6,0,.8,.45) forwards}
+.ln{animation:up .5s .25s ease both, glow 2.4s 1.2s ease-in-out infinite}
+.sc.in-open{animation:open .65s cubic-bezier(.2,1.15,.3,1) both}
+.appbar.drop,.prog.drop{animation:drop .45s .12s ease both}
+.sc.in-r .sc-body>*,.sc.in-l .sc-body>*,.sc.in-open .sc-body>*{animation:rise .45s ease both}
+.sc .sc-body>*:nth-child(2){animation-delay:.06s}.sc .sc-body>*:nth-child(3){animation-delay:.12s}.sc .sc-body>*:nth-child(4){animation-delay:.18s}.sc .sc-body>*:nth-child(5){animation-delay:.24s}.sc .sc-body>*:nth-child(6){animation-delay:.3s}.sc .sc-body>*:nth-child(n+7){animation-delay:.36s}
+.sc.in-r .sc-fig,.sc.in-l .sc-fig,.sc.in-open .sc-fig{animation:rise .5s .05s ease both}
+.sc.in-r .bigic,.sc.in-l .bigic,.sc.in-open .bigic{animation:iconIn .9s ease both}
+.sc.in-r .toc li,.sc.in-open .toc li,.sc.in-l .toc li{animation:rise .4s ease both}
+.toc li:nth-child(2){animation-delay:.07s}.toc li:nth-child(3){animation-delay:.14s}.toc li:nth-child(4){animation-delay:.21s}.toc li:nth-child(5){animation-delay:.28s}.toc li:nth-child(n+6){animation-delay:.35s}
+.sc.hint{animation:inr .28s ease both, nudge 1s 1.5s ease}
+.sc-intro .sc-act .primary{background:linear-gradient(110deg,var(--ink) 40%,#4A525C 50%,var(--ink) 60%);background-size:260% 100%;animation:shine 3.2s 1s ease-in-out infinite}
+.sc-why.fresh{transform-origin:top;animation:grow .35s ease both}
+.sc-why.fresh .mchain li{animation:rise .4s ease both}
+.sc-why.fresh .mchain li:nth-child(2){animation-delay:.1s}.sc-why.fresh .mchain li:nth-child(3){animation-delay:.2s}.sc-why.fresh .mchain li:nth-child(4){animation-delay:.3s}
+.sc-act button{transition:transform .15s ease, background .2s}
+.sc-act button:active,.btn:active{transform:scale(.96)}
+.sc-act button.done{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.prog i.cur{position:relative;overflow:hidden;background:var(--line)}
+.prog i.cur::after{content:"";position:absolute;inset:0;background:var(--brass);transform-origin:left;animation:fill .5s ease both}
+.toast{animation:toastIn .4s cubic-bezier(.2,1.3,.4,1) both}
+.hero.fade>.hero-phone,#main.still .hero.fade>.hero-phone{animation:bob 6s ease-in-out infinite}
+.hero.fade>svg.bg{animation:none}
+.btn{transition:transform .15s ease, background .2s, border-color .2s, box-shadow .2s}
+.btn-brass:hover,.btn-ink:hover{box-shadow:0 6px 18px rgba(20,24,28,.18);transform:translateY(-1px)}
+.fade>*{animation:rise .5s ease both}
+.fade>*:nth-child(2){animation-delay:.07s}.fade>*:nth-child(3){animation-delay:.14s}.fade>*:nth-child(4){animation-delay:.21s}.fade>*:nth-child(5){animation-delay:.28s}.fade>*:nth-child(n+6){animation-delay:.35s}
+.map .node{transform-box:fill-box;transform-origin:center;animation:nodeIn .55s cubic-bezier(.2,1.5,.4,1) both}
+.map .node:nth-of-type(2){animation-delay:.08s}.map .node:nth-of-type(3){animation-delay:.16s}.map .node:nth-of-type(4){animation-delay:.24s}.map .node:nth-of-type(5){animation-delay:.32s}.map .node:nth-of-type(6){animation-delay:.4s}
+.map line{stroke-dasharray:220;animation:draw .9s .15s ease both}
+.dlist.stagger .drow{animation:rise .4s ease both}
+.dlist.stagger .drow:nth-of-type(2){animation-delay:.05s}.dlist.stagger .drow:nth-of-type(3){animation-delay:.1s}.dlist.stagger .drow:nth-of-type(4){animation-delay:.15s}.dlist.stagger .drow:nth-of-type(5){animation-delay:.2s}.dlist.stagger .drow:nth-of-type(n+6){animation-delay:.25s}
+.ddetail.fresh>*{animation:rise .35s ease both}
+.ddetail.fresh>*:nth-child(2){animation-delay:.04s}.ddetail.fresh>*:nth-child(3){animation-delay:.08s}.ddetail.fresh>*:nth-child(n+4){animation-delay:.12s}
+.link{animation:rise .45s ease both}.chain .link:nth-child(2){animation-delay:.12s}.chain .link:nth-child(3){animation-delay:.24s}.chain .link:nth-child(4){animation-delay:.36s}
+.pcard,.alert,.drow{will-change:transform}
+#main.still .fade,#main.still .fade>*,#main.still .map .node,#main.still .map line,#main.still .link{animation:none}
+
+/* ===== app shell ===== */
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+body.focus .app{grid-template-columns:minmax(0,1fr)}
+body.focus .side{display:none}
+.side{background:var(--ink);color:#C9D1E0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:20px;padding:22px 14px;overflow-y:auto}
+.side .brand{padding:0 6px}
+.co-block{display:flex;gap:10px;align-items:center;padding:12px;border-radius:12px;background:var(--ink-2);border:1px solid var(--ink-3)}
+.co-block .logo{width:36px;height:36px;font-size:13px}
+.co-block b{display:block;color:#fff;font-size:13.5px;line-height:1.3}
+.co-block span{font-size:12px;color:#9AA6BA}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav button{display:flex;gap:11px;align-items:center;background:none;border:0;color:#C9D1E0;padding:10px 12px;border-radius:9px;font-size:14px;text-align:left;transition:background .15s,color .15s}
+.side nav button svg{width:19px;height:19px;flex:none}
+.side nav button:hover{background:var(--ink-2);color:#fff}
+.side nav button.on{background:rgba(43,178,76,.18);color:#fff;box-shadow:inset 3px 0 0 var(--brass)}
+.side nav button.on svg{color:var(--brass)}
+.badge{margin-left:auto;background:var(--ox);color:#fff;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px}
+.side-foot{margin-top:auto;font-size:11.5px;color:#8E9AB0;line-height:1.5;padding:0 6px}
+.main-col{min-width:0;display:flex;flex-direction:column}
+#main{padding:28px 36px 80px;width:100%;max-width:1320px;margin:0 auto;min-width:0}
+.topbar{display:none;position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--ink);padding:10px 16px;align-items:center;min-height:56px;padding-left:max(16px,env(safe-area-inset-left,0px))}
+body.focus .topbar{display:flex}
+.mtabs{display:none}
+.guide-btn{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border:1px solid var(--brass);border-radius:999px;padding:10px 16px;font-weight:600;font-size:13.5px;box-shadow:0 10px 30px rgba(20,24,28,.25)}
+.guide-btn .gdot{width:8px;height:8px;border-radius:50%;background:var(--brass)}
+.guide-btn:not(.seen){animation:glow 2.4s ease-in-out infinite}
+.guide-bg{position:fixed;inset:0;background:rgba(15,18,22,.35);z-index:74;animation:fade .2s both}
+.guide{position:fixed;top:0;right:0;bottom:0;width:min(410px,100%);background:var(--ivory);z-index:75;box-shadow:-20px 0 60px rgba(20,24,28,.22);overflow-y:auto;padding:22px 20px 40px;padding-top:max(22px,env(safe-area-inset-top,0px));transform:translateX(105%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.9,.3,1),visibility 0s .38s;display:flex;flex-direction:column;gap:14px}
+.guide.open{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.9,.3,1)}
+.g-close{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);flex:none}
+.gd{padding:14px 16px}
+.gd summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:14px}
+.gd[open] summary{margin-bottom:10px}
+.gsteps{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.obp{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.obp li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--slate);padding:5px 12px 5px 5px;border-radius:999px;background:var(--paper);border:1px solid var(--line)}
+.obp li span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--line-2)}
+.obp li.on{border-color:var(--brass);color:var(--ink);font-weight:600}
+.obp li.on span{background:var(--brass);color:#fff}
+.obp li.done span{background:var(--ink);color:#fff}
+.find{display:flex;flex-direction:column;gap:8px;max-width:520px}
+.find label{font-size:13px;color:#C9D1E0;font-weight:600}
+.find input{font:inherit;font-size:15px;padding:13px 16px;border-radius:12px;border:1px solid var(--ink-3);background:var(--ink-2);color:#fff}
+.find input::placeholder{color:#8E9AB0}
+.find-res{display:flex;flex-direction:column;gap:6px}
+.find-res button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:rgba(255,255,255,.06);border:1px solid var(--ink-3);border-radius:12px;padding:10px 12px;color:#fff;transition:background .15s,border-color .15s,transform .15s}
+.find-res button:hover{background:rgba(43,178,76,.16);border-color:var(--brass);transform:translateX(3px)}
+.find-res b{display:block;font-size:14.5px}
+.find-res small{display:block;font-size:12px;color:#9AA6BA}
+.find-res .go{color:var(--brass);font-size:18px}
+.linkbtn.light{color:#C9D1E0}
+.who{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.settings{display:flex;flex-direction:column;padding:4px 22px}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line-2)}
+.set-row:first-child{border-top:0}
+.set-row b{display:block;color:var(--ink);font-size:14.5px}
+.set-row span{font-size:12.5px;color:var(--slate)}
+.seg{display:inline-flex;background:var(--ivory);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:8px;font-size:13px;color:var(--slate);font-weight:500;transition:background .2s,color .2s}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:0 2px 6px rgba(20,24,28,.2)}
+.done-wrap{min-height:60vh;display:grid;place-items:center}
+.done-card{max-width:560px;padding:40px 36px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.tick{width:72px;height:72px;border-radius:50%;background:var(--forest);color:#fff;display:grid;place-items:center;font-size:34px;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+.morning{display:flex;flex-direction:column;align-items:center;gap:22px}
+.today{display:grid;grid-template-columns:minmax(0,460px) minmax(0,360px);gap:36px;justify-content:center;align-items:start}
+.today-main{display:flex;flex-direction:column;height:calc(100vh - 108px);min-height:620px;max-height:880px}
+.feed-title{font-size:12.5px;color:var(--slate)}
+.feed-title b{font-family:var(--serif);font-size:21px;color:var(--ink);margin-right:8px;font-weight:600}
+.today .appbar{padding:0 4px 10px}.today .prog{padding:0 4px 12px}.today .deck{padding:0 2px 16px}
+.today-side{padding:20px;position:sticky;top:28px;display:flex;flex-direction:column;gap:12px}
+.mfun.dark{color:var(--slate)}.mfun.dark b{color:var(--ink)}
+.toc li.on button{background:var(--brass-soft);border-radius:8px}
+#overlay .sheet-bg{position:fixed;z-index:90}
+#overlay .sheet{position:fixed;z-index:91;left:0;right:0;margin:0 auto;max-width:540px;max-height:85vh}
+@media (min-width:901px){#overlay .sheet{bottom:auto;top:9vh;border-radius:20px;box-shadow:0 30px 80px rgba(20,24,28,.3)}}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{display:none}
+  .topbar{display:flex}
+  #main{padding:16px 16px 100px}
+  body.in-app:not(.focus) .mtabs{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--paper);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(20,24,28,.06)}
+  .mtabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;font-size:11px;color:var(--slate);padding:4px 2px}
+  .mtabs button svg{width:21px;height:21px}
+  .mtabs button.on{color:var(--ink);font-weight:600}
+  .mtabs button.on svg{color:var(--brass-deep)}
+  .guide-btn{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;right:12px;padding:7px 13px}
+  .today{grid-template-columns:minmax(0,1fr)}
+  .today-side{display:none}
+  .today-main{height:calc(100svh - 166px);min-height:520px}
+  .settings{padding:4px 16px}
+  .done-card{padding:28px 20px}
+}
+
+/* intelligence desk */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.kpi{padding:12px 16px}
+.kpi b{display:block;font-family:var(--serif);font-size:26px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi span{font-size:12px;color:var(--slate)}
+.kpi.dark{background:var(--ink);border-color:var(--ink)}
+.kpi.dark b{color:var(--brass)}.kpi.dark span{color:#C9D1E0}
+.desk{display:grid;grid-template-columns:230px minmax(0,1fr) 360px;gap:16px;align-items:start}
+.dside{padding:14px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:96px}
+.dside .sc-lbl{padding:0 8px 4px}
+.dside button{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;background:none;border:0;border-radius:8px;padding:7px 8px;text-align:left;font-size:13px;color:var(--ink)}
+.dside button.wl{grid-template-columns:10px minmax(0,1fr) 48px 14px}
+.dside button:hover{background:var(--line-2)}
+.dside button.on{background:var(--brass-soft);font-weight:600}
+.dside .ct{font-size:11.5px;color:var(--slate);font-variant-numeric:tabular-nums;text-align:right}
+.dside .row{padding:0 6px}
+.dot{width:9px;height:9px;border-radius:50%;display:block}
+.dlist{overflow:hidden}
+.dlist-h{display:flex;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);align-items:center;gap:8px;flex-wrap:wrap}
+.drow{display:grid;grid-template-columns:4px minmax(0,1fr);gap:14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line-2);padding:14px 16px 14px 0;color:inherit;transition:background .15s}
+.drow:hover{background:var(--ivory)}
+.drow.on{background:var(--brass-soft)}
+.drow .bar{border-radius:0 3px 3px 0}
+.drow h4{font-family:var(--serif);font-size:16.5px;color:var(--ink);margin:6px 0 4px;font-weight:600;line-height:1.3}
+.drow mark{background:#A8E6B8;color:inherit;border-radius:3px;padding:0 2px}
+.dmeta{font-size:12px;color:var(--slate);display:flex;gap:6px;flex-wrap:wrap}
+.dmeta b{color:var(--ink)}
+.ddetail{padding:18px;display:flex;flex-direction:column;gap:12px;position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto}
+.dsearch{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-width:260px;background:var(--paper);color:var(--text)}
+@media (max-width:1180px){.desk{grid-template-columns:210px minmax(0,1fr)}.ddetail{grid-column:1 / -1;position:static;max-height:none}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){.desk{grid-template-columns:minmax(0,1fr)}.dside{position:static}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dsearch{min-width:0;width:100%}}
+@media (max-width:1180px){.hero-phone{display:none}.hero.has-phone{min-height:0;display:block}.hero.has-phone svg.bg{display:block;opacity:.12}.hero.has-phone .hero-in{max-width:720px}}
+@media (max-width:900px){.stage{grid-template-columns:minmax(0,1fr);gap:24px}.stage-notes{position:static;max-width:420px;margin:0 auto;width:100%}.phone2{margin:0 auto}}
+@media (max-width:520px){
+  .phone2:not(.mini){width:100%;height:calc(100svh - 160px);min-height:560px;border:0;border-radius:18px;box-shadow:none;background:transparent}
+  .phone2:not(.mini) .scr{border-radius:18px;border:1px solid var(--line)}
+  .phone2:not(.mini) .sbar{display:none}
+  body.exec .shell{padding-left:8px;padding-right:8px;padding-block:8px 32px}
+  body.exec .banner, body.exec #nav-journey, body.exec #nav-day, body.exec #nav-how{display:none}
+}
+/* ===== Feedly-style light chrome ===== */
+html,body{background:var(--ivory)}
+body::before{background:#fff}
+h1,h2,h3{font-weight:700;letter-spacing:-.015em}
+h1{letter-spacing:-.025em}
+.serif-i{font-style:normal;font-weight:500}
+.eyebrow{letter-spacing:.1em}
+.card{box-shadow:0 1px 2px rgba(20,24,28,.05)}
+.side{background:#F4F5F7;color:var(--text);border-right:1px solid var(--line)}
+.side .brand,.topbar .brand{color:var(--ink)}
+.co-block{background:#fff;border-color:var(--line)}
+.co-block b{color:var(--ink)}
+.co-block span{color:var(--slate)}
+.side nav button{color:#3D4450;font-weight:500}
+.side nav button:hover{background:#E9EBEE;color:var(--ink)}
+.side nav button.on{background:var(--brass-soft);color:var(--brass-deep);box-shadow:inset 3px 0 0 var(--brass);font-weight:600}
+.side nav button.on svg{color:var(--brass)}
+.side-foot{color:var(--slate)}
+.topbar{background:#fff;border-bottom:1px solid var(--line)}
+.guide-btn{background:var(--brass);border-color:var(--brass);box-shadow:0 8px 24px rgba(43,178,76,.35)}
+.guide-btn .gdot{background:#fff}
+.btn-brass{background:var(--brass)}
+.btn-brass:hover{background:var(--brass-deep)}
+.logo{background:var(--brass-soft);color:var(--brass-deep);border-color:var(--brass)}
+.hero .logo,.find-res .logo{background:var(--ink-2);color:var(--brass)}
+.av{background:radial-gradient(120% 120% at 30% 20%,#3A4048,#1F2328)}
+.tag-brass{background:var(--brass-soft);color:var(--brass-deep)}
+.kpi.dark{background:var(--brass);border-color:var(--brass)}
+.kpi.dark b,.kpi.dark span{color:#fff}
+.drow mark{background:#CFF0D8}
+.prog i.on{background:var(--brass)}
+.sc-for{background:var(--brass-soft)}
+
+/* light landing hero */
+.hero{background:#fff;color:var(--text);border:1px solid var(--line);box-shadow:0 1px 2px rgba(20,24,28,.04);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-25%;z-index:-1;background:radial-gradient(38% 38% at 76% 36%,rgba(43,178,76,.18),transparent 70%),radial-gradient(30% 30% at 18% 92%,rgba(43,178,76,.10),transparent 70%),radial-gradient(25% 25% at 50% 10%,rgba(42,92,138,.06),transparent 70%);animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(var(--line-2) 1px,transparent 1px),linear-gradient(90deg,var(--line-2) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(65% 60% at 72% 40%,#000,transparent);mask-image:radial-gradient(65% 60% at 72% 40%,#000,transparent);pointer-events:none}
+@keyframes drift{to{transform:translate(4%,-4%) scale(1.06)}}
+.hero svg.bg{display:none!important}
+.hero h1{color:var(--ink)}
+.hero .lede{color:var(--slate)}
+.fact b{color:var(--brass)}
+.fact span{color:var(--slate)}
+.rot{color:var(--brass);display:inline-block;animation:rotIn .55s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes rotIn{from{opacity:0;transform:translateY(14px);filter:blur(4px)}}
+.find label{color:var(--ink)}
+.find input{background:#fff;border:1.5px solid var(--line);color:var(--ink);box-shadow:0 1px 2px rgba(20,24,28,.04);transition:border-color .2s,box-shadow .2s}
+.find input:focus{border-color:var(--brass);outline:none;box-shadow:0 0 0 4px rgba(43,178,76,.15)}
+.find input::placeholder{color:#9AA3AE}
+.find-res button{background:#fff;border:1px solid var(--line);color:var(--ink);box-shadow:0 1px 2px rgba(20,24,28,.04)}
+.find-res button:hover{background:var(--brass-soft);border-color:var(--brass)}
+.find-res small{color:var(--slate)}
+.find .small,.find-res p.small{color:var(--slate)!important}
+.linkbtn.light{color:var(--slate)}
+.hero .logo,.find-res .logo{background:var(--brass-soft);color:var(--brass-deep)}
+.live{position:absolute;right:330px;bottom:84px;width:300px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 50px rgba(20,24,28,.14);transform:rotate(-1.5deg);z-index:2;animation:liveIn .7s .3s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes liveIn{from{opacity:0;transform:translateY(20px) rotate(-1.5deg)}}
+.live-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--ink)}
+.live-h .ct{margin-left:auto;color:var(--slate);font-variant-numeric:tabular-nums;font-weight:500}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--brass);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(43,178,76,.55)}70%{box-shadow:0 0 0 9px rgba(43,178,76,0)}100%{box-shadow:0 0 0 0 rgba(43,178,76,0)}}
+#live-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lv{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--ivory);font-size:12.5px;line-height:1.35;color:var(--ink)}
+.lv.new{animation:lvIn .55s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes lvIn{from{opacity:0;transform:translateY(-14px) scale(.97)}}
+.lv b{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--slate)}
+.lv.hit{background:var(--brass-soft);border-color:#BFE6CA}
+.lv.hit b{color:var(--brass-deep)}
+.lv.drop{opacity:.55}
+.lv.drop span{text-decoration:line-through;text-decoration-color:rgba(95,107,122,.45)}
+.lv:nth-child(4){opacity:.35}
+.ticker{position:relative;z-index:1;border-top:1px solid var(--line);overflow:hidden;padding:12px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker-in{display:flex;gap:36px;width:max-content;animation:tick 45s linear infinite;font-size:12.5px;color:var(--slate);white-space:nowrap}
+.ticker-in span::before{content:"●";color:var(--brass);margin-right:10px;font-size:8px;vertical-align:2px}
+@keyframes tick{to{transform:translateX(-50%)}}
+.hero.has-phone{flex-wrap:wrap;align-content:center}
+.hero.has-phone .ticker{flex:1 0 100%;align-self:flex-end}
+@media (max-width:1320px){
+  .hero.has-phone{display:block}
+  .live{position:static;transform:none;width:auto;max-width:520px;margin:0 40px 28px;box-shadow:var(--shadow);animation:none}
+}
+@media (max-width:860px){.live{margin:0 22px 24px}}
+
+/* graphics */
+.gfx-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:22px}
+.graph{max-width:980px;margin:0 auto;width:100%}
+@media (max-width:640px){.graph text.nl{display:none}}
+.gfx-sec{padding:24px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.gfx-head{display:flex;flex-direction:column;gap:6px}
+.gfx-head h2{font-size:22px}
+.flow{position:relative;height:210px;border-radius:12px;background:linear-gradient(90deg,#F6F7F9 0 25%,#F1F3F5 25% 50%,#EDF7F0 50% 75%,#E2F4E7 75%);overflow:hidden}
+.fd{position:absolute;top:var(--y);left:0;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#B9C0C9;animation:fl var(--t) linear var(--d) infinite}
+.fd.mid{background:var(--slate)}
+.fd.go{width:9px;height:9px;background:var(--brass);box-shadow:0 0 0 4px rgba(43,178,76,.18)}
+@keyframes fl{0%{left:0;opacity:0}6%{opacity:1}82%{opacity:1}100%{left:var(--end);opacity:0}}
+.gate{position:absolute;top:10px;bottom:10px;width:2px;margin-left:-1px;background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 11px)}
+.flow-end{position:absolute;right:10px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:8px;background:var(--brass);box-shadow:0 6px 16px rgba(43,178,76,.35);animation:pulse 1.8s infinite}
+.flow-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.flow-stages div{display:flex;flex-direction:column;gap:1px}
+.flow-stages b{font-size:24px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.flow-stages .last b{color:var(--brass)}
+.flow-stages span{font-size:13px;font-weight:600;color:var(--ink)}
+.flow-stages small{font-size:11.5px;color:var(--slate);line-height:1.35}
+.graph svg{width:100%;height:auto;display:block}
+.pring{transform-box:fill-box;transform-origin:center;animation:ring 2.2s ease-out infinite}
+.pring.big{animation-duration:2.8s}
+@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.4);opacity:0}}
+.trend-card{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.trend-h{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.trend-h h3{font-size:16px}
+.trend-plot{position:relative}
+.trend-plot svg{width:100%;height:auto;display:block}
+.tline{stroke-dasharray:1;animation:dashIn 1.3s ease both}
+@keyframes dashIn{from{stroke-dashoffset:1}}
+.tip{position:absolute;top:6px;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(20,24,28,.12);padding:10px 12px;font-size:12px;display:flex;flex-direction:column;gap:4px;min-width:170px;pointer-events:none;z-index:3}
+.tip b{color:var(--ink)}
+.tip span{display:flex;align-items:center;gap:6px;color:var(--slate)}
+.tip i{width:8px;height:8px;border-radius:50%;flex:none}
+.tip em{margin-left:auto;font-style:normal;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.ttable{border-collapse:collapse;margin-top:8px;font-size:12px;width:100%}
+.ttable th,.ttable td{border-bottom:1px solid var(--line-2);padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums}
+.ttable th:first-child,.ttable td:first-child{text-align:left}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--slate)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.segbar{display:flex;gap:2px;height:12px}
+.segbar span{border-radius:4px;transform-origin:left;animation:segIn .7s cubic-bezier(.2,1,.4,1) both}
+@keyframes segIn{from{transform:scaleX(0)}}
+.wchart{display:flex;flex-direction:column;gap:10px}
+.wbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:120px;align-items:end}
+.wb{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;position:relative}
+.wb i{width:70%;max-width:34px;background:var(--brass);border-radius:4px 4px 0 0;transform-origin:bottom;animation:barUp .6s cubic-bezier(.2,1.2,.4,1) both}
+.wb i.zero{background:var(--line)}
+@keyframes barUp{from{transform:scaleY(0)}}
+.wb small{font-size:11px;color:var(--slate)}
+.wb .wv{font-size:12px;font-weight:700;color:var(--ink);min-height:15px}
+.wb:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);background:var(--ink);color:#fff;font-size:11.5px;padding:4px 8px;border-radius:6px;white-space:nowrap}
+.wb:hover i{filter:brightness(1.1)}
+.map .packet{pointer-events:none}
+#main.still .tline,#main.still .segbar span,#main.still .wb i{animation:none}
+@media (max-width:1100px){.gfx-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.flow-stages{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{height:170px}.gfx-sec{padding:18px}}
+
+.email-top{background:linear-gradient(135deg,var(--brass-soft),#fff 85%);color:var(--ink);border-bottom:1px solid var(--line)}
+.email-top .small{color:var(--slate)!important}
+.email-top .serif-i{color:var(--ink);font-weight:700}
+.link.end{background:var(--brass-soft);border-color:#BFE6CA}
+.link.end .k{color:var(--brass-deep)}
+.link.end p{color:var(--ink)}
+.link.end .src{color:var(--brass-deep)!important}
+
+/* light story card headers */
+.sc-head{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,#fff),#fff 85%);color:var(--ink);border-bottom:1px solid var(--line-2)}
+.sc-head .bigic{color:var(--c);opacity:.22}
+.pill{background:rgba(31,35,40,.07);color:var(--ink)}
+.pill-ox{background:var(--ox);color:#fff}
+.pill-gold{background:var(--brass);color:#fff}
+.sc-fig b{color:var(--ink)}
+.sc-fig span{color:var(--slate)}
+.sc-intro .sc-head,.sc-end .sc-head{background:linear-gradient(150deg,var(--brass-soft),#fff 80%)}
+.sc-intro h2,.sc-end h2{color:var(--ink)}
+.sc-intro .sc-head p,.sc-end .sc-head p{color:var(--slate)}
+.sc-intro .mfun{color:var(--slate)}
+.sc-intro .mfun b{color:var(--ink)}
+.sc .swipe-tag.nx{color:var(--brass-deep);border-color:var(--brass)}
+.sc .swipe-tag.pv{color:var(--ink);border-color:var(--ink)}
+</style>
+
+<div class="app">
+  <aside class="side" id="side" aria-label="App navigation"></aside>
+  <div class="main-col">
+    </head>
+<body>
+<header class="topbar" id="topbar"><button class="brand" data-go="today" aria-label="Radius"><span class="brand-mark"><i></i></span>Radius</button></header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<nav class="mtabs" id="mtabs" aria-label="App"></nav>
+<button class="guide-btn" id="guide-btn" aria-expanded="false" aria-controls="guide"><span class="gdot"></span>Guide</button>
+<div class="guide-bg" id="guide-bg" hidden></div>
+<aside class="guide" id="guide" aria-label="Reviewer guide" aria-hidden="true"></aside>
+<div id="overlay"></div>
+
+<script>
+const DATA = {
+  "note": "Sample data for a prototype. Companies, people and most news items are fictional or illustrative. Only the flat steel safeguard duty (s1) is based on a real event.",
+  "day": {
+    "date": "2026-11-30",
+    "items_scanned": 1142,
+    "stories_after_grouping": 186
+  },
+  "stories": [
+    {
+      "id": "s1",
+      "headline": "Safeguard duty on imported flat steel steps down from 12% to 11.5% and runs to April 2028",
+      "summary": "The three-year safeguard duty on imported hot-rolled, cold-rolled and coated flat steel (HS 7208 to 7212, 7225, 7226) continues. Imports priced above a set CIF threshold are exempt.",
+      "real_event": true,
+      "disputed": false,
+      "articles_grouped": 23,
+      "sources": ["Customs notification 02/2025-Customs (SG)", "Taxscan", "Argus Media"]
+    },
+    {
+      "id": "s2",
+      "headline": "RBI cuts repo rate by 25 basis points (illustrative)",
+      "summary": "The Monetary Policy Committee lowers the repo rate by 25 basis points. Banks are expected to pass on the cut to repo-linked loans within one quarter.",
+      "real_event": false,
+      "disputed": false,
+      "articles_grouped": 61,
+      "sources": ["RBI press release (illustrative)", "Business daily A (illustrative)", "Business daily B (illustrative)"]
+    },
+    {
+      "id": "s3",
+      "headline": "Contract workers strike at JNPT container terminal, export cargo delayed (illustrative)",
+      "summary": "A strike at one JNPT terminal has delayed export containers by two to four days. Talks are scheduled for Thursday.",
+      "real_event": false,
+      "disputed": false,
+      "articles_grouped": 9,
+      "sources": ["Regional daily, Navi Mumbai (illustrative)", "Shipping trade publication (illustrative)"]
+    },
+    {
+      "id": "s4",
+      "headline": "Sahyadri Motors cuts December production by 15% on weak demand (fictional company)",
+      "summary": "Sahyadri Motors told its dealers it will cut December passenger-vehicle production by about 15% to clear inventory.",
+      "real_event": false,
+      "disputed": false,
+      "articles_grouped": 7,
+      "sources": ["Exchange filing (illustrative)", "Auto trade publication (illustrative)"]
+    },
+    {
+      "id": "s5",
+      "headline": "Euro falls 2% against the rupee in a week (illustrative)",
+      "summary": "The euro has weakened about 2% against the rupee over five sessions after weak European factory data.",
+      "real_event": false,
+      "disputed": false,
+      "articles_grouped": 14,
+      "sources": ["Business daily A (illustrative)", "Currency market report (illustrative)"]
+    },
+    {
+      "id": "s6",
+      "headline": "Reports of a shutdown at Deccan Forge Steel's Kolhapur plant; company denies (fictional company)",
+      "summary": "A regional outlet reports a two-week shutdown after an equipment failure. The company says operations are normal.",
+      "real_event": false,
+      "disputed": true,
+      "articles_grouped": 3,
+      "sources": ["Regional daily, Kolhapur (illustrative): reports shutdown", "Company statement (illustrative): denies shutdown"]
+    },
+    {
+      "id": "s7",
+      "headline": "Government extends PLI scheme timelines for auto components (illustrative)",
+      "summary": "The Ministry of Heavy Industries extends the eligibility window for production-linked incentives in auto components by one year.",
+      "real_event": false,
+      "disputed": false,
+      "articles_grouped": 11,
+      "sources": ["Ministry notice (illustrative)", "Auto trade publication (illustrative)"]
+    },
+    {
+      "id": "s8",
+      "headline": "USFDA issues warning letter to Medivia Labs' Hyderabad API plant (fictional company)",
+      "summary": "The US regulator cites data-integrity lapses. Products from the plant may face import alerts.",
+      "real_event": false,
+      "disputed": false,
+      "articles_grouped": 12,
+      "sources": ["USFDA warning letter (illustrative)", "Pharma trade publication (illustrative)"]
+    },
+    {
+      "id": "s9",
+      "headline": "China tightens export licensing for some pharmaceutical ingredients (illustrative)",
+      "summary": "New licensing rules may slow shipments of several active pharmaceutical ingredients for one to two months.",
+      "real_event": false,
+      "disputed": false,
+      "articles_grouped": 18,
+      "sources": ["International paper (illustrative)", "Pharma trade publication (illustrative)"]
+    },
+    {
+      "id": "s10",
+      "headline": "Rural FMCG volumes grow for a third straight quarter (illustrative)",
+      "summary": "A market research firm reports rural packaged-food volumes up about 6% year on year, ahead of urban growth.",
+      "real_event": false,
+      "disputed": false,
+      "articles_grouped": 8,
+      "sources": ["Market research release (illustrative)", "Business daily B (illustrative)"]
+    },
+    {
+      "id": "s11",
+      "headline": "ASCI tightens rules on health claims in food advertising (illustrative)",
+      "summary": "New guidelines require scientific evidence for health claims in packaged-food advertising from April.",
+      "real_event": false,
+      "disputed": false,
+      "articles_grouped": 6,
+      "sources": ["ASCI guideline (illustrative)", "Marketing trade publication (illustrative)"]
+    },
+    {
+      "id": "s12",
+      "headline": "Sensex closes at a record high (illustrative)",
+      "summary": "Benchmark indices close at record levels on foreign inflows.",
+      "real_event": false,
+      "disputed": false,
+      "articles_grouped": 84,
+      "sources": ["Business daily A (illustrative)"]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "cfo",
+      "name": "Priya",
+      "role": "CFO",
+      "company": "Kaveri Auto Components (fictional)",
+      "company_line": "Pune forging and machining supplier, about Rs 900 crore revenue",
+      "persona": {
+        "title": "Chief Financial Officer",
+        "experience": "19 years in finance, 6 as CFO",
+        "image_prompt": "Professional portrait photo of a fictional Indian woman in her late 40s, CFO, navy blazer, modern office, soft natural light",
+        "news_routine": "12 minutes at 7:30 am in the car: one business daily, one international paper",
+        "decisions": ["Quarterly forecast", "Steel hedging and buying", "Price pass-through to OEM customers", "Working capital and borrowing"],
+        "pains": ["Hears about supplier problems days late, from procurement", "General news never says what it means for Kaveri", "No analyst team to scan trade press"],
+        "wants": ["Only what touches Kaveri's numbers", "Proof of where each claim came from", "A clear question to hand to her team"],
+        "quote": "I don't need more news. I need to know which of it hits my P&L. (fictional)"
+      },
+      "company_details": {
+        "logo_initials": "KA",
+        "motto": "Precision that moves India",
+        "mission": "To be the most reliable forged-components partner for India's vehicle makers, at home and in Europe.",
+        "hq": "Chakan, Pune",
+        "founded": "1994",
+        "employees": "2,100",
+        "revenue": "Rs 900 crore",
+        "listed": "NSE (fictional)",
+        "products": ["Crankshafts", "Steering knuckles", "Gear blanks"],
+        "image_prompt": "Clean modern forging plant exterior in an Indian industrial area, morning light, no logos"
+      },
+      "value_chain": [
+        {"exposure": "e1", "category": "Input"},
+        {"exposure": "e2", "category": "Supplier"},
+        {"exposure": "e3", "category": "Customer"},
+        {"exposure": "e4", "category": "Market"},
+        {"exposure": "e5", "category": "Lender"},
+        {"exposure": "e6", "category": "Regulator"}
+      ],
+      "profile_sources": ["CRISIL rating rationale (fictional, 2026)", "Annual report FY26", "Q2 FY27 earnings call transcript", "Confirmed by Priya"],
+      "team": [
+        {"role": "Head of Procurement", "name": "Arjun Mehta (fictional)"},
+        {"role": "Treasury Manager", "name": "Neha Kulkarni (fictional)"},
+        {"role": "Head of Sales", "name": "Vikram Rao (fictional)"},
+        {"role": "Logistics Lead", "name": "Sameer Patil (fictional)"}
+      ],
+      "journey": [
+        {"step": "Choose executive", "moment": "Demo only", "sees": "Not part of Priya's product. Reviewers pick whose day to follow.", "does": "Nothing", "next": "Her profile"},
+        {"step": "Executive", "moment": "Before signing up", "sees": "A finance tool that promises only news touching Kaveri's numbers", "does": "Agrees to a two-week pilot", "next": "Kaveri's profile is drafted"},
+        {"step": "Company", "moment": "Day 0, sign-up", "sees": "Kaveri already recognised from its public filings", "does": "Confirms the company", "next": "Exposure profile is built"},
+        {"step": "Profile built", "moment": "Day 0, two minutes", "sees": "Six exposures drafted from the rating report, annual report and earnings call", "does": "Adds the imported-steel share and confirms the rest", "next": "The exposure map"},
+        {"step": "Exposure map", "moment": "Day 0", "sees": "Kaveri's value chain: steel, Deccan Forge, Sahyadri Motors, Europe, the loan, PLI", "does": "Checks nothing is missing", "next": "First morning brief"},
+        {"step": "Morning brief", "moment": "Day 1, 7:30 am, in the car", "sees": "A WhatsApp alert, then 5 alerts out of 1,142 items", "does": "Opens the steel duty alert", "next": "The exposure chain"},
+        {"step": "Exposure chain", "moment": "Day 1, 7:32 am", "sees": "Duty stays in Kaveri's steel cost to FY28, unless imports are above the CIF threshold", "does": "Taps 'See sources' to check the customs notification", "next": "Sources"},
+        {"step": "Sources", "moment": "Day 1, 7:33 am", "sees": "The notification and two outlets; the Deccan Forge story marked disputed", "does": "Trusts the steel item, flags Deccan Forge to verify", "next": "Other executives"},
+        {"step": "Other executives", "moment": "Demo only", "sees": "Not part of Priya's product. Shows the same story means nothing to the pharma CEO.", "does": "Nothing", "next": "Send to team"},
+        {"step": "Send to team", "moment": "Day 1, 7:35 am", "sees": "A ready message to Arjun Mehta, Head of Procurement", "does": "Sends: how much imported coil is above the CIF threshold?", "next": "Arjun replies before the 10 am review"},
+        {"step": "Weekly note", "moment": "Sunday, 7 pm", "sees": "7,412 items scanned, 5 direct hits, one to watch: Sahyadri's production cut", "does": "Adds the Sahyadri cut to Monday's forecast review", "next": "The forecast is revised a week earlier than before"},
+        {"step": "Try a headline", "moment": "Any time", "sees": "Her own pasted headline checked against Kaveri's profile", "does": "Tests a rumour a banker mentioned", "next": "Decides whether to raise it with her team"}
+      ],
+      "exposures": [
+        {"id": "e1", "entry": "Imported hot-rolled steel coil, about 35% of steel bought", "source": "Confirmed by CFO", "terms": ["HRC", "CRC", "flat steel", "HS 7208-7212", "safeguard duty", "DGTR"]},
+        {"id": "e2", "entry": "Domestic steel supplier: Deccan Forge Steel", "source": "Confirmed by CFO", "terms": ["Deccan Forge Steel", "Kolhapur"]},
+        {"id": "e3", "entry": "Largest customer: Sahyadri Motors, about 40% of revenue", "source": "Credit rating rationale", "terms": ["Sahyadri Motors", "passenger vehicle production"]},
+        {"id": "e4", "entry": "Exports to Europe, about 20% of revenue, invoiced in euros", "source": "Annual report", "terms": ["EUR/INR", "JNPT", "Nhava Sheva", "EU CBAM"]},
+        {"id": "e5", "entry": "Term loan linked to the repo rate", "source": "Credit rating rationale", "terms": ["RBI", "repo rate", "MPC"]},
+        {"id": "e6", "entry": "Eligible for the auto components PLI scheme", "source": "Annual report", "terms": ["PLI", "production-linked incentive"]}
+      ],
+      "weekly_note": "This week: 7,412 items scanned, 21 auto-sector developments reviewed, 5 direct hits. The one to watch: Sahyadri Motors' December production cut, your largest customer."
+    },
+    {
+      "id": "ceo",
+      "name": "Rahul",
+      "role": "CEO",
+      "company": "Arogya Remedies (fictional)",
+      "company_line": "Ahmedabad generic-drug maker exporting to the US",
+      "persona": {
+        "title": "Chief Executive Officer",
+        "experience": "24 years in pharma, 8 as CEO",
+        "image_prompt": "Professional portrait photo of a fictional Indian man in his early 50s, CEO, charcoal suit, glass-walled office, soft natural light",
+        "news_routine": "Skims headlines at 6:45 am, reads the pharma trade press on Sundays",
+        "decisions": ["Which markets and products to bet on", "Supplier and second-source strategy", "What to tell the board and investors"],
+        "pains": ["Regulatory actions on suppliers reach him through the quality team, late", "Too broad a role to read everything", "Board asks about risks he has not yet heard of"],
+        "wants": ["Early warning on supplier and regulator risk", "Short, board-ready framing", "Confidence in every claim"],
+        "quote": "By the time it's in the paper, my board has already read it. (fictional)"
+      },
+      "company_details": {
+        "logo_initials": "AR",
+        "motto": "Quality medicine, within reach",
+        "mission": "To make affordable, high-quality generic medicines for patients in India and the United States.",
+        "hq": "Ahmedabad",
+        "founded": "2001",
+        "employees": "3,400",
+        "revenue": "Rs 1,600 crore",
+        "listed": "BSE (fictional)",
+        "products": ["Cardiac generics", "Diabetes generics", "Oral solids"],
+        "image_prompt": "Clean modern pharmaceutical manufacturing facility, white interior, workers in lab coats, no logos"
+      },
+      "value_chain": [
+        {"exposure": "p1", "category": "Supplier"},
+        {"exposure": "p2", "category": "Input"},
+        {"exposure": "p3", "category": "Market"},
+        {"exposure": "p4", "category": "Currency"}
+      ],
+      "profile_sources": ["ICRA rating rationale (fictional, 2026)", "Annual report FY26", "Confirmed by Rahul"],
+      "team": [
+        {"role": "Head of Quality", "name": "Dr. Kavita Shah (fictional)"},
+        {"role": "Head of Supply Chain", "name": "Imran Sheikh (fictional)"},
+        {"role": "Head of Procurement", "name": "Pooja Desai (fictional)"}
+      ],
+      "exposures": [
+        {"id": "p1", "entry": "API supplier: Medivia Labs, Hyderabad", "source": "Confirmed by CEO", "terms": ["Medivia Labs", "USFDA", "warning letter", "import alert"]},
+        {"id": "p2", "entry": "About 30% of APIs imported from China", "source": "Credit rating rationale", "terms": ["China", "API", "export licensing"]},
+        {"id": "p3", "entry": "US generics, about 50% of revenue, shipped via JNPT", "source": "Annual report", "terms": ["USFDA", "JNPT", "Nhava Sheva"]},
+        {"id": "p4", "entry": "Revenue in US dollars", "source": "Annual report", "terms": ["USD/INR"]}
+      ],
+      "weekly_note": "This week: 7,412 items scanned, 16 pharma developments reviewed, 3 direct hits. The one to watch: the USFDA warning letter to Medivia Labs, your API supplier."
+    },
+    {
+      "id": "cmo",
+      "name": "Ananya",
+      "role": "CMO",
+      "company": "Nimbus Foods (fictional)",
+      "company_line": "Packaged-snacks maker, about 55% of sales in rural markets",
+      "persona": {
+        "title": "Chief Marketing Officer",
+        "experience": "16 years in consumer brands, 4 as CMO",
+        "image_prompt": "Professional portrait photo of a fictional Indian woman in her early 40s, CMO, emerald blouse, creative studio office, soft natural light",
+        "news_routine": "Reads marketing trade newsletters between meetings",
+        "decisions": ["Media budget split, urban versus rural", "Brand positioning against rivals", "Campaign approvals and claims"],
+        "pains": ["Rule changes on advertising surface only when legal flags them", "Market data arrives as long reports", "Competitor moves noticed late"],
+        "wants": ["Signals that should move the budget", "Early notice of advertising rule changes", "Two-line takeaways"],
+        "quote": "Tell me what should change my next campaign, not what happened in the market. (fictional)"
+      },
+      "company_details": {
+        "logo_initials": "NF",
+        "motto": "Snacks for every corner of India",
+        "mission": "To bring tasty, affordable snacks to every town and village in India.",
+        "hq": "Indore",
+        "founded": "2008",
+        "employees": "1,800",
+        "revenue": "Rs 1,100 crore",
+        "listed": "Unlisted",
+        "products": ["Namkeen", "Baked chips", "Health snacks"],
+        "image_prompt": "Colourful kirana store shelf in a small Indian town stocked with unbranded snack packets, warm light, no logos"
+      },
+      "value_chain": [
+        {"exposure": "m1", "category": "Market"},
+        {"exposure": "m2", "category": "Regulator"},
+        {"exposure": "m3", "category": "Customer"}
+      ],
+      "profile_sources": ["CARE rating rationale (fictional, 2026)", "Investor presentation 2026", "Confirmed by Ananya"],
+      "team": [
+        {"role": "Head of Legal", "name": "Rohan Iyer (fictional)"},
+        {"role": "Head of Sales", "name": "Meenal Joshi (fictional)"},
+        {"role": "Consumer Insights Lead", "name": "Tanvi Gupta (fictional)"}
+      ],
+      "exposures": [
+        {"id": "m1", "entry": "About 55% of sales in rural markets", "source": "Investor presentation", "terms": ["rural demand", "FMCG volumes"]},
+        {"id": "m2", "entry": "Advertising makes health claims on two product lines", "source": "Confirmed by CMO", "terms": ["ASCI", "health claims", "advertising rules"]},
+        {"id": "m3", "entry": "Price-sensitive buyers", "source": "Annual report", "terms": ["consumer demand", "interest rates"]}
+      ],
+      "weekly_note": "This week: 7,412 items scanned, 12 consumer-sector developments reviewed, 2 direct hits. The one to watch: ASCI's new rules on health claims."
+    }
+  ],
+  "matches": [
+    {"story": "s1", "profile": "cfo", "alert": true, "exposure": "e1", "confidence": "Named directly",
+     "chain": {"event": "Safeguard duty on imported flat steel continues to April 2028", "names": "Hot-rolled and cold-rolled steel, HS 7208-7212", "exposure": "About 35% of Kaveri's steel is imported hot-rolled coil", "consequence": "The duty stays in Kaveri's steel cost through FY28"},
+     "does_not_apply_if": "The import price is above the CIF threshold, or the grade is outside the covered codes",
+     "worth_checking": "With procurement: how much of our imported coil is priced above the CIF threshold, and so exempt?"},
+    {"story": "s2", "profile": "cfo", "alert": true, "exposure": "e5", "confidence": "Named directly",
+     "chain": {"event": "RBI cuts the repo rate by 25 basis points", "names": "Repo rate", "exposure": "Kaveri's term loan is linked to the repo rate", "consequence": "Interest cost should fall from the next reset date"},
+     "does_not_apply_if": "The loan's reset date is more than a quarter away, or the bank has a floor rate",
+     "worth_checking": "With treasury: when does our term loan next reset, and is there a floor?"},
+    {"story": "s3", "profile": "cfo", "alert": true, "exposure": "e4", "confidence": "Named directly",
+     "chain": {"event": "Strike delays export containers at JNPT", "names": "JNPT port", "exposure": "Kaveri ships its European exports through JNPT", "consequence": "December export revenue may slip into January"},
+     "does_not_apply_if": "This month's shipments use a different terminal or have already sailed",
+     "worth_checking": "With logistics: which December containers are booked through the affected terminal?"},
+    {"story": "s4", "profile": "cfo", "alert": true, "exposure": "e3", "confidence": "Named directly",
+     "chain": {"event": "Sahyadri Motors cuts December production by 15%", "names": "Sahyadri Motors", "exposure": "Sahyadri is Kaveri's largest customer, about 40% of revenue", "consequence": "Q4 order volumes and the revenue forecast may need revising"},
+     "does_not_apply_if": "The cut is on models that do not use Kaveri's parts",
+     "worth_checking": "With sales: which Sahyadri models use our parts, and have December schedules changed?"},
+    {"story": "s5", "profile": "cfo", "alert": false, "exposure": "e4", "confidence": "Named directly",
+     "chain": {"event": "Euro falls 2% against the rupee", "names": "EUR/INR", "exposure": "About 20% of Kaveri's revenue is invoiced in euros", "consequence": "Rupee value of unhedged euro receivables falls"},
+     "does_not_apply_if": "Euro receivables are already hedged",
+     "worth_checking": "With treasury: what share of next quarter's euro receivables is hedged?"},
+    {"story": "s6", "profile": "cfo", "alert": true, "exposure": "e2", "confidence": "Named directly",
+     "chain": {"event": "Reported shutdown at Deccan Forge Steel's plant (disputed)", "names": "Deccan Forge Steel", "exposure": "Deccan Forge is Kaveri's domestic steel supplier", "consequence": "If true, domestic steel deliveries could be delayed for two weeks"},
+     "does_not_apply_if": "The company's denial is correct, or Kaveri holds enough stock",
+     "worth_checking": "With procurement: call Deccan Forge directly and check our steel stock in days"},
+    {"story": "s7", "profile": "cfo", "alert": false, "exposure": "e6", "confidence": "Sector-level",
+     "chain": {"event": "PLI timelines for auto components extended by one year", "names": "Auto components PLI scheme", "exposure": "Kaveri is eligible for the scheme", "consequence": "More time to meet the investment threshold for incentives"},
+     "does_not_apply_if": "Kaveri has already met the threshold",
+     "worth_checking": "With finance: does the extension change our capex timing?"},
+    {"story": "s3", "profile": "ceo", "alert": true, "exposure": "p3", "confidence": "Named directly",
+     "chain": {"event": "Strike delays export containers at JNPT", "names": "JNPT port", "exposure": "Arogya ships its US generics through JNPT", "consequence": "US deliveries may slip, with penalties under some supply contracts"},
+     "does_not_apply_if": "This month's shipments have already sailed",
+     "worth_checking": "With supply chain: which US orders have penalty clauses and are booked through JNPT?"},
+    {"story": "s8", "profile": "ceo", "alert": true, "exposure": "p1", "confidence": "Named directly",
+     "chain": {"event": "USFDA warning letter to Medivia Labs' API plant", "names": "Medivia Labs", "exposure": "Medivia is Arogya's API supplier", "consequence": "US-bound products using Medivia's APIs could face an import alert"},
+     "does_not_apply_if": "Arogya's APIs come from a different Medivia plant",
+     "worth_checking": "With quality: which of our US products use APIs from this plant, and do we have a second source?"},
+    {"story": "s9", "profile": "ceo", "alert": true, "exposure": "p2", "confidence": "Named directly",
+     "chain": {"event": "China tightens export licensing for some APIs", "names": "Chinese API exports", "exposure": "About 30% of Arogya's APIs come from China", "consequence": "Two months of possible supply delays on affected ingredients"},
+     "does_not_apply_if": "Arogya's ingredients are not on the licensed list",
+     "worth_checking": "With procurement: are any of our Chinese APIs on the new list, and how many weeks of stock do we hold?"},
+    {"story": "s2", "profile": "cmo", "alert": false, "exposure": "m3", "confidence": "Sector-level",
+     "chain": {"event": "RBI cuts the repo rate by 25 basis points", "names": "Interest rates", "exposure": "Nimbus sells to price-sensitive buyers", "consequence": "A small lift to consumer spending over the coming quarters"},
+     "does_not_apply_if": "Banks do not pass on the cut to consumer loans",
+     "worth_checking": "With insights: any early change in purchase frequency?"},
+    {"story": "s10", "profile": "cmo", "alert": true, "exposure": "m1", "confidence": "Named directly",
+     "chain": {"event": "Rural FMCG volumes grow for a third quarter", "names": "Rural demand", "exposure": "About 55% of Nimbus's sales are rural", "consequence": "A case to shift some budget to rural distribution and media"},
+     "does_not_apply_if": "Growth is concentrated in categories Nimbus does not sell",
+     "worth_checking": "With sales: are our rural volumes tracking the market, or lagging it?"},
+    {"story": "s11", "profile": "cmo", "alert": true, "exposure": "m2", "confidence": "Named directly",
+     "chain": {"event": "ASCI tightens rules on health claims in food ads", "names": "ASCI, health claims", "exposure": "Two Nimbus product lines advertise health claims", "consequence": "Campaigns from April may need new evidence or new copy"},
+     "does_not_apply_if": "The claims are already backed by studies that meet the new standard",
+     "worth_checking": "With legal: do our two health claims meet the new evidence rule?"}
+  ]
+};
+
+/* Which journey notes the reviewer guide shows on each screen */
+const GUIDE_MAP = {morning:["Morning brief"], today:["Morning brief","Exposure chain"], chain:["Exposure chain","Sources"], sources:["Sources"], desk:["Sources","Send to team"], weekly:["Weekly note"], try:["Try a headline"], profile:["Exposure map"]};
+const OB_MAP = [["Executive"],["Company"],["Profile built"],["Exposure map"],[],[]];
+
+/* Category colours: validated categorical palette (colourblind-safe), fixed order, follows the category everywhere */
+const CAT_COLOR = {Input:"#2a78d6", Supplier:"#eb6834", Customer:"#1baf7a", Market:"#eda100", Lender:"#e87ba4", Regulator:"#008300", Currency:"#6250d6"};
+const EXTRA_TERMS = {
+  e1:["steel","coil","flat-rolled"], e2:["deccan forge"], e3:["sahyadri","car production","vehicle production"],
+  e4:["mumbai port","port strike","dock","europe","euro","export"], e5:["interest rate","rate cut","rate hike","repo"], e6:["incentive"],
+  p1:["fda","medivia"], p2:["chinese","drug ingredient"], p3:["us market","port strike","mumbai port","dock"], p4:["dollar"],
+  m1:["rural","village","small town"], m2:["advertis","ad rules","food claims"], m3:["inflation","consumer spending","interest rate"]
+};
+const SECTOR = {cfo:["auto","automobile","vehicle","car ","components","forging"], ceo:["pharma","drug","medicine","generic"], cmo:["fmcg","snack","packaged food","consumer goods"]};
+const CONSEQ = {
+  Input:"The cost of this input may change; check what is already contracted",
+  Supplier:"Supply from this partner may be disrupted",
+  Customer:"Orders and revenue from this customer may change",
+  Market:"Revenue or shipments in this market may slip or change in value",
+  Lender:"Borrowing cost may change at the next reset",
+  Regulator:"Eligibility or compliance terms may change",
+  Currency:"The rupee value of foreign-currency revenue may change"
+};
+const EXAMPLES = {
+  cfo:["Steel prices jump as the safeguard duty on flat steel stays in place","Dock workers strike at Mumbai port, export containers delayed","India win the T20 series against Australia"],
+  ceo:["USFDA flags data lapses at Medivia Labs' Hyderabad plant","China adds export licences for several drug ingredients","India win the T20 series against Australia"],
+  cmo:["ASCI issues new rules on health claims in food advertising","Rural demand for packaged snacks rises for a third quarter","India win the T20 series against Australia"]
+};
+
+/* Rough sizing per match. Sample numbers derived from each fictional company's profile. */
+const ENRICH = {
+  "s1|cfo":{fig:"≈ Rs 12.7 cr", lbl:"of duty inside Kaveri's steel bill this year", math:"Rs 110 cr of imported coil × 11.5%", dates:[["Now","11.5% applies"],["Apr 2027","Steps down to 11%"],["Apr 2028","Duty ends unless renewed"]], ask:0},
+  "s2|cfo":{fig:"≈ Rs 0.5 cr", lbl:"less interest a year on the term loan", math:"Rs 200 cr loan × 0.25%", dates:[["1 Jan 2027","Next loan reset"],["Within a quarter","Banks pass on the cut"]], ask:1},
+  "s3|cfo":{fig:"≈ Rs 15 cr", lbl:"of December exports could slip into January", math:"Rs 180 cr a year to Europe ÷ 12 months", dates:[["Thursday","Strike talks"],["31 Dec","Q3 revenue cut-off"]], ask:3},
+  "s4|cfo":{fig:"≈ Rs 4.5 cr", lbl:"of December revenue at risk", math:"Rs 30 cr a month from Sahyadri × 15% cut", dates:[["This week","Dealer schedules revised"],["Monday","Kaveri forecast review"]], ask:2},
+  "s5|cfo":{fig:"≈ Rs 0.45 cr", lbl:"lower rupee value of unhedged euro receivables", math:"Rs 22 cr unhedged × 2%", dates:[["31 Dec","Quarter-end conversion"]], ask:1},
+  "s6|cfo":{fig:"≈ Rs 8 cr", lbl:"of domestic steel at risk over two weeks, if true", math:"Rs 205 cr a year from Deccan Forge ÷ 26 fortnights", dates:[["Today","Call Deccan Forge"],["Day 9","Steel stock runs low"]], ask:0},
+  "s7|cfo":{fig:"+12 months", lbl:"to meet the PLI investment threshold", math:"Deadline moves one year", dates:[["FY28","New eligibility deadline"]], ask:1},
+  "s3|ceo":{fig:"≈ Rs 65 cr", lbl:"of US shipments a month go through JNPT", math:"Rs 800 cr a year of US sales ÷ 12 months", dates:[["Thursday","Strike talks"],["Order due dates","Penalty clauses apply"]], ask:1},
+  "s8|ceo":{fig:"3 products", lbl:"for the US use APIs from this plant", math:"About Rs 120 cr of US revenue", dates:[["15 working days","Medivia must reply to the USFDA"],["After that","Possible import alert"]], ask:0},
+  "s9|ceo":{fig:"30%", lbl:"of Arogya's APIs come from China", math:"Licences may add one to two months", dates:[["Next month","New licensing starts"]], ask:2},
+  "s2|cmo":{fig:"25 bps", lbl:"cheaper credit, reaching buyers over quarters", math:"Pass-through takes one to two quarters", dates:[["Q1 FY28","Possible lift in spending"]], ask:2},
+  "s10|cmo":{fig:"+6%", lbl:"rural volume growth, ahead of urban", math:"Rural is 55% of Rs 1,100 cr ≈ Rs 605 cr of Nimbus sales", dates:[["January","Next quarter's media plan locks"]], ask:1},
+  "s11|cmo":{fig:"≈ Rs 140 cr", lbl:"of sales from the two lines with health claims", math:"Two product lines, sample split", dates:[["February","Summer campaign copy locks"],["April","New rules apply"]], ask:0}
+};
+const CONTEXT = {
+  s1:"India added the duty after a surge of cheap flat-steel imports hurt domestic mills. It steps down each year, as safeguard rules require.",
+  s2:"Inflation has stayed inside the RBI's target band, giving the committee room to cut. (illustrative)",
+  s3:"Contract workers want a wage revision. Other JNPT terminals are working normally. (illustrative)",
+  s4:"Unsold cars at dealers have built up to about 60 days of stock. (illustrative)",
+  s5:"Weak factory data from Germany and France pulled the euro down. (illustrative)",
+  s6:"Only one regional outlet reports it, and the company denies it. No second source yet.",
+  s7:"Makers asked for more time after supply-chain delays held back investment. (illustrative)",
+  s8:"Data-integrity lapses are among the most common reasons the USFDA issues warning letters.",
+  s9:"The rules follow wider tightening of chemical exports. (illustrative)",
+  s10:"Better crop income and lower food inflation are lifting village spending. (illustrative)",
+  s11:"Regulators are cracking down on unproven 'healthy' claims in packaged food. (illustrative)"
+};
+const ICONS = {
+  Input:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5"/>',
+  Supplier:'<path d="M3 21V10l6 4v-4l6 4V5h5v16z"/><path d="M3 21h18"/>',
+  Customer:'<path d="M4 16l2-6h12l2 6v3H4z"/><circle cx="8" cy="18" r="1.5"/><circle cx="16" cy="18" r="1.5"/><path d="M6 10l1.5-4h9L18 10"/>',
+  Market:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/>',
+  Lender:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+  Regulator:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h4"/>',
+  Currency:'<path d="M7 5h10M7 9h10M8 5c6 0 6 8 0 8h-1l8 7"/>'
+};
+const TAB = {
+  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>',
+  week:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>'
+};
+function icon(c, cls){ return `<svg class="${cls||""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[c]||ICONS.Market}</svg>`; }
+const enr = m => ENRICH[m.story + "|" + m.profile] || {};
+const CO = p => p.company.replace(" (fictional)","");
+const fname = n => { const w = n.replace(" (fictional)","").split(" "); return w[0].endsWith(".") ? w.slice(0,2).join(" ") : w[0]; };
+
+const S = {pid:"cfo", story:"s1", hidden:new Set(), quiet:false, exec:false, built:{}, node:null, tryText:"", tryResult:null, team:0, confirmed:{},
+  card:0, dir:0, sheet:null, sheetStory:null, why:{}, sent:{}, askTo:0, deskF:"all", deskSel:null, deskQ:"",
+  ob:0, findQ:"", onboarded:false, guide:false, guideSeen:false, set:{ch:"wa", time:"7:30", sec:"app", quiet:"none", weekly:"on"}};
+const CHANNEL = {wa:"WhatsApp", email:"Email", app:"Radius app"};
+const CH_PHRASE = {wa:"on WhatsApp", email:"by email", app:"in the app"};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P = () => DATA.profiles.find(p => p.id === S.pid);
+const story = id => DATA.stories.find(s => s.id === id);
+const matchesFor = pid => DATA.matches.filter(m => m.profile === pid);
+const visible = pid => matchesFor(pid).filter(m => !S.hidden.has(m.story + "|" + pid));
+const exp = (p, id) => p.exposures.find(e => e.id === id);
+const cat = (p, id) => (p.value_chain.find(v => v.exposure === id) || {}).category || "Exposure";
+const initials = n => n.split(" ").map(w => w[0]).join("").slice(0,2);
+const firstAlert = pid => (matchesFor(pid).find(m => m.alert) || matchesFor(pid)[0]);
+const curMatch = () => matchesFor(S.pid).find(m => m.story === S.story) || firstAlert(S.pid);
+const fmtDate = d => new Date(d + "T00:00:00").toLocaleDateString("en-IN", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+
+function av(p, size){ return `<div class="av ${size}" aria-hidden="true">${esc(initials(p.name))}${size==="lg" ? '<span class="fict">Fictional</span>' : ""}</div>`; }
+function confTag(c){ return c === "Named directly" ? `<span class="tag tag-forest">● Named directly</span>` : `<span class="tag tag-slate">○ Sector-level</span>`; }
+
+function art(pid){
+  const sky = `<defs><linearGradient id="g-${pid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3036"/><stop offset="1" stop-color="#1F2328"/></linearGradient></defs><rect width="800" height="250" fill="url(#g-${pid})"/>`;
+  let body = "";
+  if (pid === "cfo") {
+    body = `<circle cx="640" cy="70" r="34" fill="#2BB24C" opacity=".25"/>
+    <g fill="#3A4048"><rect x="380" y="120" width="140" height="130"/><rect x="520" y="90" width="170" height="160"/><rect x="690" y="140" width="110" height="110"/><rect x="420" y="60" width="16" height="70"/><rect x="460" y="40" width="16" height="90"/><rect x="600" y="30" width="18" height="70"/></g>
+    <g fill="#2BB24C" opacity=".85"><rect x="540" y="120" width="22" height="14"/><rect x="574" y="120" width="22" height="14"/><rect x="608" y="120" width="22" height="14"/><rect x="642" y="120" width="22" height="14"/><rect x="400" y="150" width="20" height="12"/><rect x="432" y="150" width="20" height="12"/><rect x="464" y="150" width="20" height="12"/></g>
+    <g transform="translate(300 175)" fill="none" stroke="#2BB24C" stroke-width="6"><circle r="34"/><circle r="12"/></g>
+    <g transform="translate(300 175)" fill="#2BB24C">${[0,45,90,135,180,225,270,315].map(a=>`<rect x="-6" y="-46" width="12" height="14" transform="rotate(${a})"/>`).join("")}</g>
+    <rect y="236" width="800" height="14" fill="#15181C"/>`;
+  } else if (pid === "ceo") {
+    body = `<g fill="none" stroke="#3A4048" stroke-width="3">${[[520,70],[566,96],[566,148],[520,174],[474,148],[474,96]].map((p,i,a)=>{const q=a[(i+1)%a.length];return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`}).join("")}<line x1="566" y1="96" x2="620" y2="66"/><line x1="620" y1="66" x2="676" y2="92"/><line x1="474" y1="148" x2="420" y2="178"/></g>
+    <g fill="#2BB24C">${[[520,70],[566,96],[566,148],[520,174],[474,148],[474,96],[620,66],[676,92],[420,178]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7"/>`).join("")}</g>
+    <g transform="translate(250 150) rotate(-25)"><rect x="-60" y="-22" width="120" height="44" rx="22" fill="#F7F4EE"/><rect x="0" y="-22" width="60" height="44" rx="22" fill="#2BB24C"/><rect x="0" y="-22" width="22" height="44" fill="#2BB24C"/></g>
+    <g transform="translate(700 190) rotate(20)"><rect x="-40" y="-15" width="80" height="30" rx="15" fill="#3A4048"/><rect x="0" y="-15" width="40" height="30" rx="15" fill="#2BB24C" opacity=".7"/><rect x="0" y="-15" width="15" height="30" fill="#2BB24C" opacity=".7"/></g>
+    <rect y="236" width="800" height="14" fill="#15181C"/>`;
+  } else {
+    const packs = [];
+    [70,140,210].forEach((y,ri)=>{ for(let i=0;i<9;i++){ const x=330+i*50; const h=40+((i*7+ri*3)%3)*6; packs.push(`<rect x="${x}" y="${y-h}" width="38" height="${h}" rx="4" fill="${["#2BB24C","#F7F4EE","#8C2F39","#2F6B4F"][(i+ri)%4]}" opacity="${(i+ri)%4===1?.85:.9}"/>`);} });
+    body = `<g fill="#3A4048"><rect x="316" y="70" width="474" height="6"/><rect x="316" y="140" width="474" height="6"/><rect x="316" y="210" width="474" height="6"/><rect x="316" y="20" width="6" height="200"/><rect x="784" y="20" width="6" height="200"/></g>${packs.join("")}<rect y="236" width="800" height="14" fill="#15181C"/>`;
+  }
+  return `<svg viewBox="0 0 800 250" role="img" aria-label="Illustration for ${esc(P().company)}">${sky}${body}</svg>`;
+}
+
+function heroArt(){
+  return `<svg class="bg" viewBox="0 0 420 420" aria-hidden="true"><g fill="none" stroke="#2BB24C" stroke-opacity=".5"><circle cx="260" cy="210" r="60"/><circle cx="260" cy="210" r="120" stroke-dasharray="3 6"/><circle cx="260" cy="210" r="180" stroke-opacity=".25"/></g><circle cx="260" cy="210" r="22" fill="#2BB24C"/>${[[260,90],[364,150],[364,270],[260,330],[156,270],[156,150]].map(p=>`<line x1="260" y1="210" x2="${p[0]}" y2="${p[1]}" stroke="#3A4048" stroke-width="1.5"/><circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#2B3036" stroke="#2BB24C" stroke-width="1.5"/>`).join("")}</svg>`;
+}
+
+/* ---------- screens ---------- */
+const R = {};
+
+/* ---------- landing: rotating word and live filter stream ---------- */
+const ROT = ["company","suppliers","customers","lenders","regulators"];
+const ROTI = {i:0};
+const NOISE = ["India win the T20 series against Australia","Gold edges higher on global cues","Festive smartphone launches draw crowds","Pune airport adds new routes","Weekend box office collections rise","Monsoon outlook for next year released"];
+const LIVE = {seq:null, rows:null, i:0, n:1142};
+function liveSeq(){ if (!LIVE.seq) { LIVE.seq = []; DATA.stories.forEach((s,i)=>{ LIVE.seq.push({id:s.id, h:s.headline.replace(/\s*\((illustrative|fictional company)\)/,"")}); LIVE.seq.push({h:NOISE[i % NOISE.length]}); }); LIVE.rows = LIVE.seq.slice(0,4); } return LIVE.seq; }
+function liveVerdict(it){ const p = P(), m = it.id && DATA.matches.find(x=>x.profile===p.id && x.story===it.id);
+  if (!m) return {cls:"drop", v:"Dropped · no link"};
+  const c = cat(p, m.exposure); return m.alert ? {cls:"hit", v:"Alert · " + c} : {cls:"soft", v:"In app · " + c}; }
+function liveRows(fresh){ return LIVE.rows.map((it,k)=>{ const v = liveVerdict(it); const h = it.h.length > 72 ? it.h.slice(0,70).trim()+"…" : it.h; return `<li class="lv ${v.cls} ${fresh && k===0 ? "new" : ""}"><span>${esc(h)}</span><b>${esc(v.v)}</b></li>`; }).join(""); }
+function liveHTML(){ liveSeq(); return `<div class="live card" aria-hidden="true"><div class="live-h"><span class="pulse"></span>Live filter · ${esc(CO(P()))}<span class="ct"><span id="live-n">${LIVE.n.toLocaleString("en-IN")}</span> scanned</span></div><ul id="live-list">${liveRows(false)}</ul></div>`; }
+setInterval(() => {
+  if (REDUCE() || document.hidden) return;
+  const ul = document.getElementById("live-list"); if (!ul) return;
+  const seq = liveSeq(); LIVE.i++; LIVE.rows.unshift(seq[(LIVE.i + 3) % seq.length]); LIVE.rows.length = 4; LIVE.n += 1 + (LIVE.i % 3);
+  ul.innerHTML = liveRows(true); const n = document.getElementById("live-n"); if (n) n.textContent = LIVE.n.toLocaleString("en-IN");
+}, 1800);
+setInterval(() => {
+  if (REDUCE() || document.hidden) return;
+  const el = document.getElementById("rot"); if (!el) return;
+  ROTI.i++; el.textContent = ROT[ROTI.i % ROT.length]; el.classList.remove("rot"); void el.offsetWidth; el.classList.add("rot");
+}, 2400);
+
+/* ---------- graphics ---------- */
+const shortT = (t, n) => t.length > n ? t.slice(0, n-1).trim() + "…" : t;
+
+/* Landing: animated funnel. Dots stream left to right; most stop at a gate, a few reach "Alerts". */
+function flowHTML(){ const p = P(), ms = matchesFor(p.id), al = ms.filter(m=>m.alert).length;
+  const stages = [["Collected", DATA.day.items_scanned, "news, filings, regulator notices"],["Grouped", DATA.day.stories_after_grouping, "duplicates merged into stories"],["Matched", ms.length, "touch the " + CO(p) + " profile"],["Alerts", al, "sent at " + S.set.time + " am"]];
+  let dots = "";
+  for (let i = 0; i < 54; i++) {
+    const y = 6 + ((i * 53) % 88); let end = 23, cls = "";
+    if (i % 13 === 0) { end = 97; cls = "go"; } else if (i % 6 === 0) { end = 73; cls = "mid"; } else if (i % 2 === 0) { end = 48; }
+    dots += `<i class="fd ${cls}" style="--y:${y}%;--end:${end}%;--d:-${((i * 0.41) % 6).toFixed(2)}s;--t:${(5.2 + (i % 4) * 0.5).toFixed(1)}s"></i>`;
+  }
+  return `<section class="card gfx-sec fade"><div class="gfx-head"><span class="eyebrow">How the filter works</span><h2>From ${DATA.day.items_scanned.toLocaleString("en-IN")} items to ${al} alerts, every morning</h2><p class="muted">Cheap steps run first. GPT only sees the stories that match a company, so cost and noise stay low.</p></div>
+  <div class="flow" aria-hidden="true">${dots}${[25,50,75].map(x=>`<span class="gate" style="left:${x}%"></span>`).join("")}<span class="flow-end"></span></div>
+  <div class="flow-stages">${stages.map((s,k)=>`<div class="${k===3?"last":""}"><b data-cu>${s[1].toLocaleString("en-IN")}</b><span>${s[0]}</span><small>${esc(s[2])}</small></div>`).join("")}</div></section>`; }
+
+/* Landing: exposure graph. News nodes feed exposures, which feed the company; signals travel along the links. */
+function graphHTML(){ const p = P(), co = CO(p), W = 760, H = 380, cx = W/2, cy = H/2;
+  const vc = p.value_chain, ms = matchesFor(p.id);
+  const ex = vc.map((v,i)=>{ const a = -Math.PI/2 + i * 2*Math.PI/vc.length; return {v, a, x: cx + 190*Math.cos(a), y: cy + 112*Math.sin(a)}; });
+  const news = ms.map((m,k)=>{ const e = ex.find(o=>o.v.exposure===m.exposure); const same = ms.filter(z=>z.exposure===m.exposure); const j = same.indexOf(m); const a = e.a + (j - (same.length-1)/2) * 0.5;
+    return {m, e, x: cx + 300*Math.cos(a), y: cy + 160*Math.sin(a)}; });
+  /* dropped items sit in the gaps between exposure directions, so they never collide with real stories */
+  const gaps = ex.map(o=>o.a + Math.PI/vc.length);
+  const drops = ["Sensex record high","T20 series win","Box office weekend"].map((t,k)=>{ const a = gaps[(k*2) % gaps.length]; return {t, x: cx + 320*Math.cos(a), y: cy + 165*Math.sin(a)}; });
+  const col = m => CAT_COLOR[cat(p, m.exposure)];
+  return `<section class="card gfx-sec fade"><div class="gfx-head"><span class="eyebrow">Exposure graph · live</span><h2>Every story is checked against the ${esc(co)} value chain</h2><p class="muted">Stories that name a supplier, customer, lender or regulator travel to the company. The rest never arrive.</p></div>
+  <div class="graph"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Exposure graph for ${esc(co)}: ${ms.length} stories linked to ${vc.length} exposures">
+    ${drops.map(d=>`<line x1="${d.x}" y1="${d.y}" x2="${(d.x+cx)/2}" y2="${(d.y+cy)/2}" stroke="#C9CED6" stroke-dasharray="3 5"/><circle cx="${(d.x+cx)/2}" cy="${(d.y+cy)/2}" r="3" fill="#C9CED6"/>`).join("")}
+    ${ex.map(o=>`<line x1="${o.x}" y1="${o.y}" x2="${cx}" y2="${cy}" stroke="${CAT_COLOR[o.v.category]}" stroke-opacity=".35" stroke-width="2"/>`).join("")}
+    ${news.map(n=>`<line x1="${n.x}" y1="${n.y}" x2="${n.e.x}" y2="${n.e.y}" stroke="${col(n.m)}" stroke-opacity=".3" stroke-width="1.5"/>`).join("")}
+    ${news.map((n,k)=>`<circle r="4" fill="${col(n.m)}" stroke="#fff" stroke-width="1.5"><animateMotion dur="${3 + (k%3)*0.4}s" begin="${(k*0.55).toFixed(2)}s" repeatCount="indefinite" path="M${n.x.toFixed(1)} ${n.y.toFixed(1)} L${n.e.x.toFixed(1)} ${n.e.y.toFixed(1)} L${cx} ${cy}"/></circle>`).join("")}
+    ${drops.map(d=>`<g><circle cx="${d.x}" cy="${d.y}" r="6" fill="#fff" stroke="#C9CED6" stroke-width="1.5"/><text class="nl" x="${d.x}" y="${d.y+20}" text-anchor="middle" font-size="11" fill="#9AA3AE">${esc(d.t)}</text></g>`).join("")}
+    ${news.map(n=>`<g><circle cx="${n.x}" cy="${n.y}" r="7" fill="#fff" stroke="${col(n.m)}" stroke-width="2"/>${n.m.alert?`<circle class="pring" cx="${n.x}" cy="${n.y}" r="7" fill="none" stroke="${col(n.m)}" stroke-width="2"/>`:""}<text class="nl" x="${n.x}" y="${n.y + (n.y > cy ? 22 : -13)}" text-anchor="middle" font-size="11" fill="#1F2328">${esc(shortT(n.m.chain.event, 24))}</text></g>`).join("")}
+    ${ex.map(o=>`<g><circle cx="${o.x}" cy="${o.y}" r="19" fill="#fff" stroke="${CAT_COLOR[o.v.category]}" stroke-width="2"/><circle cx="${o.x}" cy="${o.y}" r="7" fill="${CAT_COLOR[o.v.category]}"/><text x="${o.x}" y="${o.y + (o.y >= cy ? 34 : -27)}" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1" fill="#5F6B7A">${esc(o.v.category.toUpperCase())}</text></g>`).join("")}
+    <circle class="pring big" cx="${cx}" cy="${cy}" r="40" fill="none" stroke="#2BB24C" stroke-width="2"/>
+    <circle cx="${cx}" cy="${cy}" r="40" fill="#1F2328"/><text x="${cx}" y="${cy+7}" text-anchor="middle" fill="#2BB24C" font-size="21" font-weight="800">${esc(p.company_details.logo_initials)}</text>
+  </svg></div>
+  <div class="legend">${[...new Set(vc.map(v=>v.category))].map(c=>`<span><i style="background:${CAT_COLOR[c]}"></i>${c}</span>`).join("")}<span><i style="background:#C9CED6"></i>Dropped</span></div></section>`; }
+
+/* Desk: mentions per watch list over 7 days. One axis, 2px lines, legend + direct labels for the top two, hover crosshair. */
+const DAYS = (() => { const d0 = new Date(DATA.day.date + "T00:00:00"); return [6,5,4,3,2,1,0].map(k=>{ const d = new Date(d0); d.setDate(d0.getDate() - k); return d.toLocaleDateString("en-IN", {weekday:"short", day:"numeric"}); }); })();
+let TREND_NOW = null;
+function trendChart(p, all){
+  const series = p.value_chain.map(v=>{ const e = exp(p, v.exposure), today = all.filter(m=>m.exposure===v.exposure).reduce((a,m)=>a+story(m.story).articles_grouped,0); return {id:v.exposure, name:v.category, full:e.entry, cat:v.category, col:CAT_COLOR[v.category], vals:trend(v.exposure, today)}; });
+  TREND_NOW = series;
+  const W = 640, H = 210, L = 30, R = 120, T = 14, B = 26, max = Math.max(...series.flatMap(s=>s.vals)), yMax = Math.ceil(max / 10) * 10;
+  const X = i => L + i * (W - L - R) / 6, Y = v => T + (1 - v / yMax) * (H - T - B);
+  const top2 = [...series].sort((a,b)=>b.vals[6]-a.vals[6]).slice(0,2).map(s=>s.id);
+  let lastY = -99; const labels = series.filter(s=>top2.includes(s.id)).sort((a,b)=>Y(a.vals[6])-Y(b.vals[6])).map(s=>{ let y = Y(s.vals[6]) + 4; if (y - lastY < 14) y = lastY + 14; lastY = y; return `<text x="${X(6)+10}" y="${y}" font-size="11.5" fill="#1F2328">${esc(shortT(s.name,16))} · ${s.vals[6]}</text>`; }).join("");
+  return `<section class="card trend-card"><div class="trend-h"><div><h3>Mentions by watch list, last 7 days</h3><span class="small muted">Articles per day that named something in the profile</span></div><div class="legend">${series.map(s=>`<span><i style="background:${s.col}"></i>${esc(shortT(s.name,18))}</span>`).join("")}</div></div>
+  <div class="trend-plot"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart of mentions by watch list over 7 days">
+    ${[0, yMax/2, yMax].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEF0F3"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="10.5" fill="#5F6B7A">${v}</text>`).join("")}
+    ${DAYS.map((d,i)=>`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="#5F6B7A">${esc(d)}</text>`).join("")}
+    <line class="xh" id="trend-xh" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#9AA3AE" stroke-dasharray="3 3" opacity="0"/>
+    ${series.map(s=>`<path class="tline" pathLength="1" d="${s.vals.map((v,i)=>`${i?"L":"M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${s.col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(6)}" cy="${Y(s.vals[6])}" r="4" fill="${s.col}" stroke="#fff" stroke-width="2"/>`).join("")}
+    ${labels}
+    ${DAYS.map((d,i)=>`<rect data-tday="${i}" x="${X(i) - (W-L-R)/12}" y="${T}" width="${(W-L-R)/6}" height="${H-T-B}" fill="transparent"/>`).join("")}
+  </svg><div class="tip" id="trend-tip" hidden></div></div>
+  <details class="small"><summary>View as table</summary><table class="ttable"><thead><tr><th>Watch list</th>${DAYS.map(d=>`<th>${esc(d)}</th>`).join("")}</tr></thead><tbody>${series.map(s=>`<tr><td>${esc(s.name)} · ${esc(shortE(s.full))}</td>${s.vals.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></details></section>`; }
+document.addEventListener("pointerover", e => {
+  const r = e.target.closest && e.target.closest("[data-tday]"); const tip = document.getElementById("trend-tip"), xh = document.getElementById("trend-xh");
+  if (!tip || !xh) return;
+  if (!r) { if (!e.target.closest(".trend-plot")) { tip.hidden = true; xh.setAttribute("opacity","0"); } return; }
+  const i = +r.dataset.tday, x = +r.getAttribute("x") + +r.getAttribute("width")/2; xh.setAttribute("x1", x); xh.setAttribute("x2", x); xh.setAttribute("opacity","1");
+  tip.innerHTML = `<b>${esc(DAYS[i])}</b>` + [...TREND_NOW].sort((a,b)=>b.vals[i]-a.vals[i]).map(s=>`<span><i style="background:${s.col}"></i>${esc(shortT(s.name,18))}<em>${s.vals[i]}</em></span>`).join("");
+  tip.hidden = false; tip.style.left = Math.min(Math.max(x / 640 * 100, 18), 72) + "%";
+});
+
+/* Today: stories by category as one segmented bar, with a legend (identity never by colour alone). */
+function catBar(ms, p){ const counts = {}; ms.forEach(x=>{ const c = cat(p, x.m.exposure); counts[c] = (counts[c]||0) + 1; });
+  const cats = Object.keys(CAT_COLOR).filter(c=>counts[c]);
+  return `<div class="segbar" role="img" aria-label="Stories by category: ${cats.map(c=>c+" "+counts[c]).join(", ")}">${cats.map(c=>`<span style="flex:${counts[c]};background:${CAT_COLOR[c]}" title="${c}: ${counts[c]}"></span>`).join("")}</div>
+  <div class="legend">${cats.map(c=>`<span><i style="background:${CAT_COLOR[c]}"></i>${c} ${counts[c]}</span>`).join("")}</div>`; }
+
+/* Weekly note: direct hits per day, single series bars with hover tips. */
+const WEEK_HITS = {cfo:[0,1,0,2,0,1,1], ceo:[1,0,0,1,0,0,1], cmo:[0,0,1,0,0,1,0]};
+function weekBars(p){ const v = WEEK_HITS[p.id] || [0,0,0,0,0,0,0], mx = Math.max(...v, 1), peak = v.indexOf(mx);
+  return `<div class="wchart"><span class="eyebrow">Direct hits by day</span><div class="wbars" role="img" aria-label="Direct hits per day: ${DAYS.map((d,i)=>d+" "+v[i]).join(", ")}">${v.map((n,i)=>`<div class="wb" data-tip="${esc(DAYS[i])}: ${n} ${n===1?"hit":"hits"}"><span class="wv">${i===peak?n:""}</span><i style="height:${Math.max(n/mx*100, 3)}%;animation-delay:${i*0.06}s" class="${n?"":"zero"}"></i><small>${esc(DAYS[i].split(" ")[0])}</small></div>`).join("")}</div></div>`; }
+
+/* ---------- first-run onboarding ---------- */
+const OB_STEPS = ["Company","Profile","Map","Delivery"];
+function obProgress(i){ return `<ol class="obp" aria-label="Setup progress">${OB_STEPS.map((s,k)=>`<li class="${k+1<i?"done":k+1===i?"on":""}"><span>${k+1<i?"✓":k+1}</span>${s}</li>`).join("")}</ol>`; }
+R.start = () => [obLanding, obCompany, obBuild, obMap, obDelivery, obDone][S.ob]();
+
+function obLanding(){ const q = (S.findQ||"").trim().toLowerCase(); const res = DATA.profiles.filter(p=>!q || (p.company+" "+p.company_line).toLowerCase().includes(q));
+  return `<section class="hero has-phone fade">${heroArt()}${heroPhone()}
+  <div class="hero-in">
+    <span class="eyebrow" style="color:var(--brass)">Only the news inside your company's radius</span>
+    <h1>From 1,000+ news items a day to the few that touch your <span class="rot" id="rot">${ROT[ROTI.i % ROT.length]}</span>, and why.</h1>
+    <p class="lede">Trusted papers give the big picture. Radius catches what they miss and links it to your own suppliers, customers, lenders and regulators.</p>
+    <div class="facts"><div class="fact"><b data-cu>1,142</b><span>items scanned today</span></div><div class="fact"><b data-cu>186</b><span>stories after grouping</span></div><div class="fact"><b data-cu>5</b><span>alerts for one CFO</span></div></div>
+    <div class="find"><label for="find">Set up your brief: find your company</label>
+      <input id="find" type="search" autocomplete="off" placeholder="Company name, e.g. Kaveri" value="${esc(S.findQ||"")}">
+      <div class="find-res">${res.length ? res.map(p=>`<button data-co="${p.id}"><span class="logo" style="width:34px;height:34px;font-size:12px">${esc(p.company_details.logo_initials)}</span><span><b>${esc(CO(p))}</b><small>${esc(p.company_line)}</small></span><span class="go">→</span></button>`).join("") : `<p class="small" style="color:#C9D1E0;padding:8px 4px">No sample company matches. Try Kaveri, Arogya or Nimbus.</p>`}</div>
+      <span class="small" style="color:#8E9AB0">Three fictional sample companies are available in this prototype.</span>
+    </div>
+    <button class="linkbtn light" data-skip="cfo">Skip setup and open Priya's brief (CFO) →</button>
+  </div>
+  ${liveHTML()}
+  <div class="ticker" aria-hidden="true"><div class="ticker-in">${[0,1].map(()=>["Customs notifications","DGTR findings","RBI circulars","SEBI orders","NSE and BSE filings","Credit rating rationales","Auto trade press","Pharma trade press","Regional dailies","Port and shipping bulletins","USFDA letters","Ministry notices"].map(x=>`<span>${x}</span>`).join("")).join("")}</div></div>
+  </section>
+  <div class="grid3 fade" style="margin-top:22px">
+    <div class="card pad stack"><span class="eyebrow">The problem</span><h3>Trusted papers give the macro story</h3><p class="muted small">"Steel duty extended" does not tell a CFO which contracts, suppliers or loans are hit.</p></div>
+    <div class="card pad stack"><span class="eyebrow">The approach</span><h3>An exposure profile, built for you</h3><p class="muted small">Drafted from rating reports, annual reports and earnings calls, then confirmed in two minutes.</p></div>
+    <div class="card pad stack"><span class="eyebrow">The output</span><h3>One card per story that matters</h3><p class="muted small">What happened, what it means for you, roughly how much, and who to ask.</p></div>
+  </div>
+  <div class="gfx-grid">${flowHTML()}${graphHTML()}</div>
+  <p class="small muted" style="margin-top:18px">Prototype with sample data. All people and companies are fictional; only the steel safeguard duty is a real event.</p>`; }
+
+function obCompany(){ const p = P(), x = p.persona;
+  return `<div class="stack fade" style="gap:22px">${obProgress(1)}
+  <div class="stack" style="gap:6px"><span class="eyebrow">Step 1 of 4 · Company</span><h2>We found ${esc(CO(p))}</h2><p class="lede">Matched from public filings. Confirm it's you, and who will read the brief.</p></div>
+  ${R.company()}
+  <div class="card pad who"><div class="row" style="gap:16px;flex:1;min-width:240px">${av(p,"md")}<div><span class="eyebrow">Reader</span><div style="font-weight:600;color:var(--ink);font-size:17px">${esc(p.name)}, ${esc(x.title)}</div><div class="small muted">${esc(x.experience)}</div></div></div><button class="btn btn-brass" data-ob="2">Yes, build my profile →</button></div>
+  <button class="linkbtn" data-ob="0">← Not my company</button></div>`; }
+
+function obBuild(){ const p = P(), done = (S.built[p.id] ?? 0) >= p.profile_sources.length;
+  return `<div class="stack" style="gap:22px">${obProgress(2)}${R["profile-built"]()}${done ? `<div class="row" style="justify-content:space-between"><button class="linkbtn" data-ob="1">← Back</button><button class="btn btn-brass" data-ob="3">Looks right, show my map →</button></div>` : ""}</div>`; }
+
+function obMap(){ return `<div class="stack" style="gap:22px">${obProgress(3)}${R["exposure-map"]()}<div class="row" style="justify-content:space-between"><button class="linkbtn" data-ob="2">← Back</button><button class="btn btn-brass" data-ob="4">Next: delivery →</button></div></div>`; }
+
+function choice(key, opts){ return `<div class="seg" role="group">${opts.map(([v,l])=>`<button data-set="${key}:${v}" aria-pressed="${S.set[key]===v}">${esc(l)}</button>`).join("")}</div>`; }
+function obDelivery(){ const p = P(), co = CO(p);
+  const owners = p.team.map((t,i)=>({t, cats:[...new Set(matchesFor(p.id).filter(m=>(enr(m).ask ?? 0)===i).map(m=>cat(p,m.exposure)))]}));
+  return `<div class="stack fade" style="gap:22px">${obProgress(4)}
+  <div class="stack" style="gap:6px"><span class="eyebrow">Step 4 of 4 · Delivery</span><h2>How should the brief reach ${esc(p.name)}?</h2><p class="lede">Few alerts, at one time, where ${esc(p.name)} already reads.</p></div>
+  <div class="card settings">
+    <div class="set-row"><div><b>Channel</b><span>Where the morning nudge arrives</span></div>${choice("ch",[["wa","WhatsApp"],["email","Email"],["app","App only"]])}</div>
+    <div class="set-row"><div><b>Time</b><span>One brief a day, never a stream</span></div>${choice("time",[["7:00","7:00 am"],["7:30","7:30 am"],["8:00","8:00 am"]])}</div>
+    <div class="set-row"><div><b>Sector-level stories</b><span>Stories that name nothing in the profile</span></div>${choice("sec",[["app","In the app only"],["alert","Alert me too"]])}</div>
+    <div class="set-row"><div><b>Quiet days</b><span>When nothing touches ${esc(co)}</span></div>${choice("quiet",[["none","Send nothing"],["note","One-line note"]])}</div>
+    <div class="set-row"><div><b>Weekly note</b><span>What was scanned, the hits, one thing to watch</span></div>${choice("weekly",[["on","Sunday 7 pm"],["off","Off"]])}</div>
+  </div>
+  <div class="card pad stack" style="gap:10px"><span class="eyebrow">Who answers what</span><p class="small muted">Suggested from the profile. Each card's question goes to the right person; ${esc(p.name)} can change it.</p>
+    ${owners.map(o=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line-2);padding-top:10px"><span><b style="color:var(--ink)">${esc(o.t.name.replace(" (fictional)",""))}</b> <span class="small muted">${esc(o.t.role)}</span></span><span class="row" style="gap:6px">${o.cats.length ? o.cats.map(c=>`<span class="tag tag-line">${esc(c)}</span>`).join("") : '<span class="small muted">No topics yet</span>'}</span></div>`).join("")}</div>
+  <div class="row" style="justify-content:space-between"><button class="linkbtn" data-ob="3">← Back</button><button class="btn btn-brass" data-ob="5">Finish setup</button></div></div>`; }
+
+function obDone(){ const p = P(), co = CO(p), terms = p.exposures.reduce((a,e)=>a+e.terms.length,0);
+  return `<div class="done-wrap fade"><div class="card done-card"><div class="tick" aria-hidden="true">✓</div><span class="eyebrow">Setup complete · about two minutes</span><h2>You're set, ${esc(p.name)}</h2><p class="lede">The ${esc(co)} profile has <b>${p.exposures.length} exposures</b> and <b>${terms} watched terms</b>. The first brief arrives tomorrow at ${esc(S.set.time)} am ${CH_PHRASE[S.set.ch]}.</p><button class="btn btn-brass" data-go="morning">Skip to tomorrow, ${esc(S.set.time)} am →</button></div></div>`; }
+
+/* ---------- in-app pages ---------- */
+R.morning = () => { const p = P();
+  return `<div class="morning fade"><div class="stack" style="gap:6px;text-align:center;align-items:center"><span class="eyebrow">${esc(fmtDate(DATA.day.date))} · ${esc(S.set.time)} am</span><h2>${esc(p.name)}'s phone buzzes</h2><p class="muted">Tap the notification to open the brief.</p></div><div class="phone2"><div class="scr"><div class="sbar"><b>${esc(S.set.time)}</b><span>5G · 82%</span></div>${lockScreen()}</div></div></div>`; };
+
+R.today = () => `<div class="today"><section class="today-main" aria-label="Today's brief">${feedHTML()}</section><aside class="today-side card" aria-label="Today at a glance">${todaySide()}</aside></div>`;
+function todaySide(){ const p = P(), co = CO(p), d = deck(), ms = d.filter(x=>x.t==="m"), al = ms.filter(x=>x.m.alert).length;
+  if (S.quiet) return `<span class="eyebrow">Today for ${esc(co)}</span><h3>A quiet day</h3><p class="small muted">Nothing touched the profile, so no alert was sent.</p>`;
+  return `<span class="eyebrow">Today for ${esc(co)}</span><h3>${al} alerts · ${ms.length} stories</h3>
+  ${catBar(ms, p)}
+  <div class="mfun dark"><b>${DATA.day.items_scanned.toLocaleString("en-IN")}</b> scanned › <b>${DATA.day.stories_after_grouping}</b> stories › <b>${ms.length}</b> matched › <b>${al}</b> alerts</div>
+  <ol class="toc">${ms.map((x,i)=>{ const c = cat(p,x.m.exposure), e = enr(x.m); return `<li class="${S.card===i+1?"on":""}"><button data-card="${i+1}"><i style="background:${CAT_COLOR[c]}"></i><span>${esc(x.m.chain.event)}<small>${esc(c)}${x.m.alert?"":" · no alert"}${S.sent[x.m.story+"|"+p.id]?" · asked ✓":""}</small></span><b>${esc(e.fig||"")}</b></button></li>`; }).join("")}</ol>
+  <hr class="rule"><p class="small muted">Delivered ${CH_PHRASE[S.set.ch]} at ${esc(S.set.time)} am. Weekly note: ${S.set.weekly==="on"?"Sunday 7 pm":"off"}.</p>
+  <button class="btn btn-ghost" data-go="desk">Open the desk for the full list →</button>`; }
+
+R.profile = () => { const p = P(); S.built[p.id] = p.profile_sources.length; return `<div class="stack" style="gap:30px">${R["exposure-map"]()}${R["profile-built"]()}</div>`; };
+
+R.company = () => { const p = P(), c = p.company_details; return `
+<div class="stack fade">
+  <div class="banner-art">${art(p.id)}
+    <div class="over"><span class="logo">${esc(c.logo_initials)}</span><div><h2>${esc(p.company)}</h2><span style="color:#C9D1E0;font-size:13px">${esc(p.company_line)}</span></div></div>
+  </div>
+  <div class="card pad stack" style="gap:10px">
+    <span class="eyebrow">Motto</span>
+    <p class="serif-i" style="font-size:26px;color:var(--ink)">${esc(c.motto)}</p>
+    <hr class="brass-rule">
+    <p class="lede" style="color:var(--text)">${esc(c.mission)}</p>
+  </div>
+  <div class="tiles">
+    ${[["HQ",c.hq],["Founded",c.founded],["People",c.employees],["Revenue",c.revenue],["Listed",c.listed]].map(([k,v])=>`<div class="card tile"><span>${k}</span><b>${esc(v)}</b></div>`).join("")}
+  </div>
+  <div class="card pad row"><span class="eyebrow" style="margin-right:6px">Makes</span>${c.products.map(x=>`<span class="tag tag-line">${esc(x)}</span>`).join("")}</div>
+</div>`; };
+
+R["profile-built"] = () => { const p = P(); const st = S.built[p.id] ?? 0; const n = p.profile_sources.length; const done = st >= n; return `
+<div class="stack fade">
+  <div class="stack" style="gap:8px"><span class="eyebrow">Day 0 · Two minutes</span><h2>We read what ${esc(p.company.replace(" (fictional)",""))} has already published</h2><p class="lede">No keyword setup. The profile is drafted from public documents, then ${esc(p.name)} confirms or fills the gaps.</p></div>
+  <div class="docs">
+    ${p.profile_sources.map((d,i)=>{ const s = i < st ? "done" : (i===st && !done ? "reading" : ""); return `<div class="card doc ${s}"><span class="ic"></span><span style="font-size:13.5px;font-weight:600;color:var(--ink)">${esc(d)}</span><span class="state" style="color:${s==="done"?"var(--forest)":s==="reading"?"var(--brass-deep)":"var(--slate)"}">${s==="done"?"✓ Read":s==="reading"?"Reading…":"Queued"}</span></div>`; }).join("")}
+  </div>
+  <div class="card" ${done?"":"hidden"} id="exp-list">
+    <div style="padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h3>${p.exposures.length} exposures found</h3><span class="small muted">Untick anything that is wrong</span></div>
+    ${p.exposures.map(e=>{ const on = S.confirmed[e.id] !== false; return `<div class="exp-row"><div><div style="font-weight:600;color:var(--ink)">${esc(e.entry)}</div><div class="small muted">${esc(cat(p,e.id))}</div></div><span class="tag tag-brass">${esc(e.source)}</span><div class="chips">${e.terms.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div><button class="check ${on?"":"off"}" data-confirm="${e.id}" aria-pressed="${on}"><span class="bx">✓</span>${on?"Confirmed":"Excluded"}</button></div>`; }).join("")}
+  </div>
+  ${done?`<div class="note note-forest"><b>Why this matters</b><span>Terms such as "HS 7208" or "Nhava Sheva" let the filter catch stories that never name the company.</span></div>`:""}
+</div>`; };
+
+R["exposure-map"] = () => { const p = P(); const nodes = p.value_chain; const cx=300, cy=230, r=165; const pos = nodes.map((v,i)=>{ const a = -Math.PI/2 + i*2*Math.PI/nodes.length; return {v, x:cx + r*Math.cos(a), y:cy + r*Math.sin(a)}; });
+  const sel = S.node && nodes.find(v=>v.exposure===S.node) ? S.node : nodes[0].exposure; const se = exp(p, sel);
+  const short = t => { const w = t.split(/[,:]/)[0]; return w.length > 26 ? w.slice(0,25).trim()+"…" : w; };
+  return `
+<div class="stack fade">
+  <div class="stack" style="gap:8px"><span class="eyebrow">Day 0</span><h2>${esc(p.company.replace(" (fictional)",""))}'s exposure map</h2><p class="lede">Every news story is checked against this map. Click a node to see the terms we watch.</p></div>
+  <div class="map-wrap">
+    <div class="card map pad">
+      <svg viewBox="0 0 600 460" role="img" aria-label="Exposure map">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E4DDD0" stroke-dasharray="4 6"/>
+        ${pos.map(o=>`<line x1="${cx}" y1="${cy}" x2="${o.x}" y2="${o.y}" stroke="${CAT_COLOR[o.v.category]}" stroke-opacity=".45" stroke-width="2"/>`).join("")}
+        ${pos.filter(o=>matchesFor(p.id).some(m=>m.exposure===o.v.exposure)).map((o,k)=>`<circle class="packet" r="5" fill="${CAT_COLOR[o.v.category]}" stroke="#fff" stroke-width="1.5"><animateMotion dur="2.4s" begin="${(k*0.5).toFixed(1)}s" repeatCount="indefinite" path="M${o.x.toFixed(1)} ${o.y.toFixed(1)} L${cx} ${cy}"/></circle>`).join("")}
+        <circle cx="${cx}" cy="${cy}" r="52" fill="#1F2328" stroke="#2BB24C" stroke-width="2"/>
+        <text x="${cx}" y="${cy+8}" text-anchor="middle" fill="#2BB24C" font-family="Inter, sans-serif" font-size="24" font-weight="700">${esc(p.company_details.logo_initials)}</text>
+        ${pos.map(o=>{ const e = exp(p,o.v.exposure); const below = o.y >= cy; return `<g class="node ${o.v.exposure===sel?"on":""}" data-node="${o.v.exposure}" tabindex="0" role="button" aria-label="${esc(o.v.category)}: ${esc(e.entry)}">
+          <circle class="ring" cx="${o.x}" cy="${o.y}" r="30" fill="#FFFFFF" stroke="${CAT_COLOR[o.v.category]}" stroke-width="2"/>
+          <circle cx="${o.x}" cy="${o.y}" r="11" fill="${CAT_COLOR[o.v.category]}"/>
+          <text x="${o.x}" y="${below? o.y+48 : o.y-50}" text-anchor="middle" font-size="11" letter-spacing="1.2" fill="#5B6676" font-family="Inter, sans-serif" font-weight="600">${esc(o.v.category.toUpperCase())}</text>
+          <text x="${o.x}" y="${below? o.y+64 : o.y-36}" text-anchor="middle" font-size="13" fill="#1F2328" font-family="Inter, sans-serif">${esc(short(e.entry))}</text></g>`; }).join("")}
+      </svg>
+      <div class="legend">${[...new Set(nodes.map(v=>v.category))].map(c=>`<span><i style="background:${CAT_COLOR[c]}"></i>${c}</span>`).join("")}</div>
+    </div>
+    <div class="card pad stack" style="gap:12px">
+      <span class="eyebrow">${esc(cat(p, sel))}</span>
+      <h3>${esc(se.entry)}</h3>
+      <div><div class="small muted" style="margin-bottom:6px">Terms we watch</div><div class="row" style="gap:6px">${se.terms.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div></div>
+      <div class="small muted">Source: <span class="tag tag-brass">${esc(se.source)}</span></div>
+      <div class="small muted">Stories today: <b style="color:var(--ink)">${matchesFor(p.id).filter(m=>m.exposure===sel).length}</b></div>
+    </div>
+  </div>
+</div>`; };
+
+
+R.chain = () => { const p = P(), m = curMatch(), s = story(m.story), e = exp(p, m.exposure); const co = p.company.replace(" (fictional)","");
+  return `
+<div class="stack fade">
+  <div class="stack" style="gap:8px">
+    <div class="row" style="gap:8px"><span class="tag tag-line">${esc(cat(p,m.exposure))}</span>${confTag(m.confidence)}${s.disputed?'<span class="tag tag-ox">⚠ Disputed</span>':""}${s.real_event?'<span class="tag tag-ink">Real event</span>':""}</div>
+    <h2>${esc(s.headline)}</h2>
+    <p class="muted small">${esc(fmtDate(DATA.day.date))} · Grouped from ${s.articles_grouped} articles</p>
+  </div>
+  <div class="card pad stack" style="gap:10px;background:var(--ivory);box-shadow:none"><span class="eyebrow">The story</span><p>${esc(s.summary)}</p></div>
+  <div class="stack" style="gap:12px">
+    <div class="row" style="justify-content:space-between"><h3>The exposure chain</h3><span class="small muted">Steps 1 to 3 are sourced; step 4 is inference</span></div>
+    <div class="chain">
+      <div class="card link"><span class="k">1 · News event</span><p>${esc(m.chain.event)}</p><span class="src">From the articles</span></div>
+      <div class="card link"><span class="k">2 · What it names</span><p>${esc(m.chain.names)}</p><span class="src">From the articles</span></div>
+      <div class="card link"><span class="k">3 · ${esc(co)} exposure</span><p>${esc(m.chain.exposure)}</p><span class="src">From: ${esc(e.source)}</span></div>
+      <div class="card link end"><span class="k">4 · Consequence for you</span><p>${esc(m.chain.consequence)}</p><span class="src" style="color:#C9D1E0">Inference</span></div>
+    </div>
+  </div>
+  ${(() => { const x = enr(m); return x.fig ? `<div class="grid2"><div class="card pad stack" style="gap:6px"><span class="eyebrow">Rough size of the hit</span><b class="big-fig">${esc(x.fig)}</b><p>${esc(x.lbl)}</p><p class="small muted">Sample numbers: ${esc(x.math)}</p></div><div class="card pad stack" style="gap:10px"><span class="eyebrow">Dates to watch</span><div class="dates">${(x.dates||[]).map(d=>`<span class="date"><b>${esc(d[0])}</b>${esc(d[1])}</span>`).join("")}</div>${CONTEXT[s.id]?`<p class="sc-ctx"><b>Backstory</b>${esc(CONTEXT[s.id])}</p>`:""}</div></div>` : ""; })()}
+  <div class="note note-forest"><b>${esc(m.confidence)}</b><span>${m.confidence==="Named directly"?"This story names something in your company profile.":"This story affects your industry but names nothing in your profile."}</span></div>
+  <div class="note note-amber"><b>Does not apply if</b><span>${esc(m.does_not_apply_if)}</span></div>
+  <div class="card pad" style="border-left:3px solid var(--brass)"><span class="eyebrow">Worth checking</span><p style="margin-top:6px;font-size:16px;color:var(--ink)">${esc(m.worth_checking)}</p></div>
+  <div class="actions">
+    <button class="btn btn-brass" data-sheet="ask" data-story="${m.story}">Ask ${esc(fname((p.team[enr(m).ask ?? 0] || p.team[0]).name))}</button>
+    <button class="btn btn-ink" data-sheet="sources" data-story="${m.story}">See sources (${s.sources.length})</button>
+    <button class="btn btn-ghost" data-hide="${m.story}">Not relevant</button>
+  </div>
+  <button class="linkbtn" data-go="${S.from && S.from!=="chain" ? S.from : "desk"}">← Back to ${S.from==="today" ? "Today" : "the desk"}</button>
+</div>`; };
+
+R.sources = () => { const p = P(), m = curMatch(), s = story(m.story);
+  return `
+<div class="stack fade">
+  <div class="stack" style="gap:8px"><span class="eyebrow">Every claim has a source</span><h2>${esc(s.headline)}</h2></div>
+  ${s.disputed ? `
+  <div class="note" style="background:var(--ox-soft);color:var(--ox)"><b>Sources disagree</b><span>We show disputed stories rather than hide them. Check before acting.</span></div>
+  <div class="dispute">${s.sources.map((x,i)=>`<div class="card"><span class="eyebrow">${i===0?"Reports":"Responds"}</span><p style="margin-top:8px;font-weight:600;color:var(--ink)">${esc(x)}</p></div>`).join("")}</div>` : `
+  <div class="card src-list">${s.sources.map((x,i)=>`<div class="src-item"><span class="num">${i+1}</span><span style="font-weight:500;color:var(--ink)">${esc(x)}</span></div>`).join("")}</div>
+  <p class="small muted">Grouped from ${s.articles_grouped} articles. GPT writes only from these passages, and a second check removes any claim it cannot trace.</p>`}
+  <button class="btn btn-ghost" data-go="chain" style="align-self:flex-start">← Back to the exposure chain</button>
+</div>`; };
+
+
+R.weekly = () => { const p = P(); const top = matchesFor(p.id).filter(m=>m.alert).slice(0,2); const co = p.company.replace(" (fictional)","");
+  return `
+<div class="stack fade">
+  <div class="stack" style="gap:8px"><span class="eyebrow">Sunday, 7 pm · before Monday's review</span><h2>The weekly note</h2><p class="lede">Sent every week, even when there were no alerts. It proves the product kept watching.</p></div>
+  <div class="card email">
+    <div class="email-top"><div><div class="small" style="color:#C9D1E0">To ${esc(p.name)} · from Radius</div><div class="serif-i">Your week in exposure: ${esc(co)}</div></div><span class="brand-mark" style="align-self:center"><i></i></span></div>
+    <div class="email-body">
+      <div class="stat3"><div><b>7,412</b><span>items scanned</span></div><div><b>${p.id==="cfo"?21:p.id==="ceo"?16:12}</b><span>sector developments reviewed</span></div><div><b>${p.id==="cfo"?5:p.id==="ceo"?3:2}</b><span>direct hits</span></div></div>
+      ${weekBars(p)}
+      <p style="font-size:15.5px">${esc(p.weekly_note)}</p>
+      <hr class="rule">
+      <span class="eyebrow">This week's alerts</span>
+      ${top.map(m=>`<div class="stack" style="gap:4px"><b style="color:var(--ink)">${esc(story(m.story).headline)}</b><span class="small muted">${esc(m.chain.consequence)}</span></div>`).join("")}
+    </div>
+  </div>
+</div>`; };
+
+function runTry(text){
+  const p = P(); const t = " " + text.toLowerCase() + " ";
+  if (!text.trim()) return null;
+  let best = null;
+  p.exposures.forEach(e => {
+    const terms = [...e.terms, ...(EXTRA_TERMS[e.id]||[])].map(x=>x.toLowerCase());
+    const hits = terms.filter(x => t.includes(x.toLowerCase()));
+    if (hits.length && (!best || hits.length > best.hits.length)) best = {e, hits};
+  });
+  if (best) {
+    const c = cat(p, best.e.id); const ev = text.trim().split(/(?<=[.!?])\s/)[0].slice(0,120);
+    return {relevant:true, confidence:"Named directly", e:best.e, category:c,
+      chain:{event:ev, names:best.hits.slice(0,3).join(", "), exposure:best.e.entry, consequence:CONSEQ[c]},
+      worth:`Ask the owner of "${best.e.entry.split(",")[0]}" what is already contracted or hedged.`};
+  }
+  const sec = (SECTOR[p.id]||[]).find(w => t.includes(w));
+  if (sec) return {relevant:true, confidence:"Sector-level", e:null, category:"Sector", chain:{event:text.trim().slice(0,120), names:sec.trim(), exposure:"Nothing in the profile is named", consequence:"Industry-level change; watch whether it reaches a named supplier or customer"}, worth:"No action yet. It stays in the app, without an alert."};
+  return {relevant:false};
+}
+
+R.try = () => { const p = P(); const r = S.tryResult; const co = p.company.replace(" (fictional)","");
+  return `
+<div class="stack fade try">
+  <div class="stack" style="gap:8px"><span class="eyebrow">Test it on any news</span><h2>Try a headline against ${esc(co)}</h2><p class="lede">Paste a headline or a paragraph. The check runs against ${esc(p.name)}'s exposure profile.</p></div>
+  <div class="card pad stack" style="gap:12px">
+    <div class="row" style="gap:12px">${av(p,"sm")}<div><b style="color:var(--ink)">${esc(p.name)}, ${esc(p.role)}</b><div class="small muted">${esc(p.company)}</div></div></div>
+    <label class="small muted" for="try-text">News headline or paragraph</label>
+    <textarea id="try-text" placeholder="Paste a news headline or paragraph">${esc(S.tryText)}</textarea>
+    <div class="row" style="gap:8px"><span class="small muted">Examples:</span>${EXAMPLES[p.id].map((x,i)=>`<button class="ex" data-ex="${i}">${esc(x)}</button>`).join("")}</div>
+    <div class="row"><button class="btn btn-brass" id="try-run">Check against ${esc(co)}</button></div>
+    <p class="small muted">Prototype check: matches your text against the profile's watched terms. In the product, GPT writes this chain from the full article and the profile.</p>
+  </div>
+  ${r===null?"":(!r.relevant ? `<div class="card pad stack" style="gap:8px"><span class="tag tag-slate" style="align-self:flex-start">Not relevant</span><h3>Nothing here touches ${esc(co)}</h3><p class="muted">No exposure in the profile is named, and it is not about ${esc(co)}'s sector. No alert, and it does not appear in the brief.</p></div>` : `
+  <div class="stack" style="gap:12px">
+    <div class="row" style="gap:8px">${r.e?`<span class="tag tag-ox">Would alert</span><span class="tag tag-line">${esc(r.category)}</span>`:'<span class="tag tag-slate">Kept in the app, no alert</span>'}${confTag(r.confidence)}</div>
+    <div class="chain">
+      <div class="card link"><span class="k">1 · News event</span><p>${esc(r.chain.event)}</p></div>
+      <div class="card link"><span class="k">2 · What it names</span><p>${esc(r.chain.names)}</p></div>
+      <div class="card link"><span class="k">3 · ${esc(co)} exposure</span><p>${esc(r.chain.exposure)}</p>${r.e?`<span class="src">From: ${esc(r.e.source)}</span>`:""}</div>
+      <div class="card link end"><span class="k">4 · Consequence for you</span><p>${esc(r.chain.consequence)}</p><span class="src" style="color:#C9D1E0">Inference</span></div>
+    </div>
+    <div class="card pad" style="border-left:3px solid var(--brass)"><span class="eyebrow">Worth checking</span><p style="margin-top:6px;color:var(--ink)">${esc(r.worth)}</p></div>
+  </div>`)}
+</div>`; };
+
+/* ---------- executive phone app ---------- */
+function deck(){ const p = P(); if (S.quiet) return [{t:"quiet"}]; const v = visible(p.id);
+  return [{t:"intro"}, ...v.filter(m=>m.alert).map(m=>({t:"m",m})), ...v.filter(m=>!m.alert).map(m=>({t:"m",m})), {t:"end"}]; }
+
+function whyHTML(m, p){ const e = exp(p, m.exposure), co = CO(p); return `<div class="sc-why ${S.whyFresh===m.story+"|"+p.id?"fresh":""}"><span class="sc-lbl">Why this reached you</span><ol class="mchain"><li><small>News event · from the articles</small>${esc(m.chain.event)}</li><li><small>What it names</small>${esc(m.chain.names)}</li><li><small>${esc(co)} exposure · ${esc(e.source)}</small>${esc(m.chain.exposure)}</li><li><small>Consequence · inference</small>${esc(m.chain.consequence)}</li></ol><div class="mini-note note-amber"><b>Does not apply if</b><span>${esc(m.does_not_apply_if)}</span></div></div>`; }
+const datesHTML = x => x.dates ? `<div class="stack" style="gap:6px"><span class="sc-lbl">Dates to watch</span><div class="dates">${x.dates.map(d=>`<span class="date"><b>${esc(d[0])}</b>${esc(d[1])}</span>`).join("")}</div></div>` : "";
+
+function cardHTML(m, anim){
+  const p = DATA.profiles.find(x=>x.id===m.profile), s = story(m.story), x = enr(m), c = cat(p, m.exposure), col = CAT_COLOR[c] || "#2BB24C", co = CO(p);
+  const key = m.story + "|" + p.id, why = S.why[key], sent = S.sent[key], asker = p.team[x.ask ?? 0] || p.team[0];
+  return `<article class="sc ${anim||""}">
+  <div class="sc-head" style="--c:${col}">${icon(c,"bigic")}
+    <div class="pills">${m.alert?'<span class="pill pill-ox">Alert</span>':'<span class="pill">In app · no alert</span>'}<span class="pill">${esc(c)}</span>${s.disputed?'<span class="pill pill-ox">⚠ Disputed</span>':""}${s.real_event?'<span class="pill pill-gold">Real event</span>':""}</div>
+    <div class="sc-fig"><b data-cu>${esc(x.fig||"")}</b><span>${esc(x.lbl||"")}</span></div>
+  </div>
+  <div class="sc-body">
+    <h3>${esc(s.headline)}</h3>
+    <div class="sc-meta"><span>${m.confidence==="Named directly"?"● Named directly":"○ Sector-level"}</span><span>·</span><span>${s.articles_grouped} articles</span><span>·</span><span>${esc(s.sources[0])}</span></div>
+    <p class="sc-sum">${esc(s.summary)}</p>
+    ${CONTEXT[s.id]?`<p class="sc-ctx"><b>Backstory</b>${esc(CONTEXT[s.id])}</p>`:""}
+    ${s.disputed?`<div class="mini-note" style="background:var(--ox-soft);color:var(--ox)"><b>Sources disagree</b><span>One outlet reports it; the company denies it. Check before acting.</span></div>`:""}
+    <div class="sc-for"><span class="sc-lbl" style="color:var(--brass-deep)">What it means for ${esc(co)}</span><p>${esc(m.chain.consequence)}</p>${x.math?`<span class="sc-math">Rough sizing, sample numbers: ${esc(x.math)}</span>`:""}</div>
+    ${datesHTML(x)}
+    ${why?whyHTML(m,p):""}
+    <div class="sc-ask"><span class="sc-lbl">Worth checking</span><p>${esc(m.worth_checking)}</p></div>
+    <button class="linkbtn" data-hide="${m.story}">Not relevant to ${esc(co)}? Tell us</button>
+  </div>
+  <div class="sc-act">
+    <button data-why="${key}" aria-expanded="${!!why}">${why?"Hide why":"Why me?"}</button>
+    <button data-sheet="sources">Sources · ${s.sources.length}</button>
+    <button class="${sent?"done":"primary"}" data-sheet="ask">${sent?"Sent ✓":"Ask "+esc(fname(asker.name))}</button>
+  </div></article>`;
+}
+
+function introCard(d, anim){ const p = P(), co = CO(p), ms = d.filter(x=>x.t==="m"), al = ms.filter(x=>x.m.alert).length;
+  return `<article class="sc sc-intro ${anim}"><div class="sc-head"><div class="stack" style="gap:6px"><span class="eyebrow" style="color:var(--brass)">${esc(fmtDate(DATA.day.date))}</span><h2>Good morning, ${esc(p.name)}</h2><p>${al} things touch ${esc(co)} today. About two minutes.</p></div><div class="mfun"><b>${DATA.day.items_scanned.toLocaleString("en-IN")}</b> scanned <span>›</span> <b>${DATA.day.stories_after_grouping}</b> stories <span>›</span> <b>${ms.length}</b> matched <span>›</span> <b>${al}</b> alerts</div></div>
+  <div class="sc-body"><span class="sc-lbl">Today for ${esc(co)}</span><ol class="toc">${ms.map((x,i)=>{ const c = cat(p,x.m.exposure), e = enr(x.m); return `<li><button data-card="${i+1}"><i style="background:${CAT_COLOR[c]}"></i><span>${esc(x.m.chain.event)}<small>${esc(c)}${x.m.alert?"":" · no alert"}${story(x.m.story).disputed?" · disputed":""}</small></span><b>${esc(e.fig||"")}</b></button></li>`; }).join("")}</ol></div>
+  <div class="sc-act"><button class="primary" data-card="1">Start the brief →</button></div></article>`; }
+
+function endCard(d, anim){ const p = P(), co = CO(p), n = d.filter(x=>x.t==="m").length, sent = Object.keys(S.sent).filter(k=>k.endsWith("|"+p.id)).length;
+  return `<article class="sc sc-end ${anim}"><div class="sc-head"><div class="stack" style="gap:6px"><span class="eyebrow" style="color:var(--brass)">Done · 7:34 am</span><h2>That's everything for ${esc(co)}</h2><p>${(DATA.day.items_scanned - n).toLocaleString("en-IN")} items didn't touch ${esc(co)}, so you never saw them.</p></div></div>
+  <div class="sc-body"><div class="endstats"><div><b data-cu>${n}</b><span>stories read</span></div><div><b data-cu>${sent}</b><span>${sent===1?"question":"questions"} sent to the team</span></div><div><b>~2 min</b><span>reading time</span></div><div><b>Sun 7 pm</b><span>next weekly note</span></div></div>
+  <p class="small muted">No more alerts today unless something new touches ${esc(co)}'s profile. The full list, with what was dropped and why, is on the Intelligence desk.</p></div>
+  <div class="sc-act"><button data-card="0">Back to top</button><button class="primary" data-go="weekly">Weekly note</button></div></article>`; }
+
+function quietCard(anim){ const p = P(), co = CO(p);
+  return `<article class="sc sc-end ${anim}"><div class="sc-head"><div class="stack" style="gap:6px"><span class="eyebrow" style="color:var(--brass)">A quiet day</span><h2>Nothing touches ${esc(co)} today</h2><p>${DATA.day.items_scanned.toLocaleString("en-IN")} items scanned, ${DATA.day.stories_after_grouping} stories checked. No alert was sent.</p></div></div>
+  <div class="sc-body"><p>Silence is part of the product. A brief that always finds something trains executives to ignore it.</p><p class="small muted">The weekly note on Sunday shows what was reviewed, so a quiet day never looks like a broken product.</p></div>
+  <div class="sc-act"><button class="primary" id="quiet-app">Show today's brief</button></div></article>`; }
+
+function lockScreen(){ const p = P(), co = CO(p), f = firstAlert(p.id), x = enr(f), n = visible(p.id).filter(m=>m.alert).length;
+  return `<div class="lock"><div class="t">${esc(S.set.time)}</div><div class="d">${esc(fmtDate(DATA.day.date))}</div>
+  <button class="ln" id="unlock"><span class="wa">R</span><span><b>Radius</b> <small>· ${esc(CHANNEL[S.set.ch])} · now</small><br>${esc(p.name)}, ${n} things touch ${esc(co)} today. Top: ${esc(f.chain.event)}${x.fig?` · <span class="fg">${esc(x.fig)}</span>`:""}</span></button>
+  <span class="hint">Tap the notification to open</span></div>`; }
+
+function feedHTML(){ const d = deck(); S.card = Math.max(0, Math.min(S.card, d.length-1)); const i = S.card, cur = d[i];
+  let anim = S.dir===2 ? "in-open" : S.dir>0 ? "in-r" : S.dir<0 ? "in-l" : "";
+  if (S.dir===1 && i===1 && !S.hinted) { anim = "hint"; S.hinted = true; }
+  let card = cur.t==="intro" ? introCard(d,anim) : cur.t==="end" ? endCard(d,anim) : cur.t==="quiet" ? quietCard(anim) : cardHTML(cur.m, anim);
+  card = card.replace(/^(\s*<article[^>]*>)/, `$1<span class="swipe-tag nx" aria-hidden="true">Next</span><span class="swipe-tag pv" aria-hidden="true">Back</span>`);
+  const drop = S.dir===2 ? "drop" : "";
+  const sd = new Date(DATA.day.date + "T00:00:00").toLocaleDateString("en-IN", {weekday:"short", day:"numeric", month:"short"});
+  return `<div class="appbar ${drop}"><span class="feed-title"><b>Today</b>${esc(sd)} · ${esc(S.set.time)} am brief</span><div class="pager"><button id="card-prev" aria-label="Previous card" ${i===0?"disabled":""}>‹</button><span>${i+1} / ${d.length}</span><button id="card-next" aria-label="Next card" ${i===d.length-1?"disabled":""}>›</button></div></div>
+  <div class="prog ${drop}" aria-hidden="true">${d.map((_,k)=>`<i class="${k<i?"on":k===i?"cur":""}"></i>`).join("")}</div>
+  <div class="deck ${i < d.length-1 ? "stacked" : ""}" id="deck">${card}</div>`; }
+
+function sheetHTML(){ const m = matchesFor(S.pid).find(x=>x.story===S.sheetStory); if (!m) return ""; const p = P(), s = story(m.story);
+  if (S.sheet === "sources") return `<button class="sheet-bg" data-sheet-close aria-label="Close"></button><div class="sheet" role="dialog" aria-label="Sources"><span class="grab"></span><h3>Sources</h3>
+    ${s.disputed ? `<div class="dispute" style="grid-template-columns:1fr">${s.sources.map((z,i)=>`<div class="card"><span class="eyebrow">${i===0?"Reports":"Responds"}</span><p style="margin-top:6px;font-weight:600;color:var(--ink)">${esc(z)}</p></div>`).join("")}</div>` : `<div class="card src-list">${s.sources.map((z,i)=>`<div class="src-item"><span class="num">${i+1}</span><span style="font-weight:500;color:var(--ink)">${esc(z)}</span></div>`).join("")}</div>`}
+    <p class="small muted">Grouped from ${s.articles_grouped} articles. GPT writes only from these passages; a second check removes any claim it cannot trace.</p><button class="btn btn-ink" data-sheet-close>Done</button></div>`;
+  const t = p.team[S.askTo] || p.team[0]; const q = m.worth_checking.replace(/^With [^:]+:\s*/,""); const qq = q.charAt(0).toUpperCase() + q.slice(1);
+  const body = `Hi ${fname(t.name)}, quick one before the 10 am review.\n\n${s.headline}\n\n${qq}\n\nSource: ${s.sources[0]}\n\nThanks,\n${p.name}`;
+  return `<button class="sheet-bg" data-sheet-close aria-label="Close"></button><div class="sheet" role="dialog" aria-label="Ask your team"><span class="grab"></span><h3>Ask your team</h3><span class="small muted">The question, not a decision. ${esc(p.name)} decides.</span>
+    <select id="ask-to" aria-label="Send to">${p.team.map((z,i)=>`<option value="${i}" ${i===S.askTo?"selected":""}>${esc(z.name)}, ${esc(z.role)}</option>`).join("")}</select>
+    <textarea id="ask-msg" aria-label="Message">${esc(body)}</textarea>
+    <div class="row" style="justify-content:flex-end"><button class="btn btn-ghost" data-sheet-close>Cancel</button><button class="btn btn-brass" id="ask-send">Send to ${esc(fname(t.name))}</button></div><span class="small muted">Demo only: nothing is sent.</span></div>`; }
+
+
+function heroPhone(){ const m = firstAlert(S.pid);
+  return `<div class="hero-phone" aria-hidden="true"><div class="phone2 mini"><div class="scr"><div class="sbar"><b>7:30</b><span>5G</span></div><div class="appbar"><span class="brand-s"><span class="brand-mark sm"><i></i></span>Radius</span><span class="small muted">2 / 9</span></div><div class="deck">${cardHTML(m,"")}</div></div></div></div>`; }
+
+/* ---------- intelligence desk ---------- */
+function spark(vals, col){ const mx = Math.max(...vals, 1); const pts = vals.map((v,i)=>`${(i*46/(vals.length-1)+1).toFixed(1)},${(17-v/mx*14).toFixed(1)}`).join(" ");
+  return `<svg width="48" height="18" viewBox="0 0 48 18" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/></svg>`; }
+function trend(id, today){ let h = 7; for (const ch of id) h = (h*31 + ch.charCodeAt(0)) % 97; return [0,1,2,3,4,5].map(k=>((h*(k+3)) % 7) + 1).concat([Math.max(today,1)]); }
+function hl(text, terms){ let h = esc(text);
+  terms.filter(t=>t.length>2).sort((a,b)=>b.length-a.length).forEach(t=>{ const re = new RegExp("(?![^<]*>)(" + esc(t).replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + ")","gi"); h = h.replace(re, "<mark>$1</mark>"); });
+  return h; }
+const shortE = t => { const w = t.split(/[,:]/)[0].trim(); return w.length > 24 ? w.slice(0,23).trim()+"…" : w; };
+function droppedFor(p){ const co = CO(p);
+  return DATA.stories.filter(s=>!DATA.matches.some(m=>m.story===s.id && m.profile===p.id)).map(s=>{ const o = DATA.matches.filter(m=>m.story===s.id).map(m=>CO(DATA.profiles.find(y=>y.id===m.profile)));
+    return {s, reason: o.length ? `Touches ${o.join(" and ")}. Nothing in the ${co} profile` : `Market-wide move. Names nothing in the ${co} profile`}; }); }
+
+function rowHTML(r, p, sel){ const s = r.s, on = sel && sel.s.id === s.id;
+  if (r.m){ const m = r.m, c = cat(p,m.exposure), x = enr(m), e = exp(p,m.exposure);
+    return `<button class="drow ${on?"on":""}" data-desk-sel="${s.id}" aria-pressed="${!!on}"><span class="bar" style="background:${m.alert?"var(--ox)":"var(--line)"}"></span><span style="min-width:0"><span class="row" style="gap:6px">${m.alert?'<span class="tag tag-ox">Alert</span>':'<span class="tag tag-slate">In app</span>'}<span class="tag tag-line" style="border-color:${CAT_COLOR[c]};color:${CAT_COLOR[c]}">${esc(c)}</span>${s.disputed?'<span class="tag tag-ox">⚠ Disputed</span>':""}${s.real_event?'<span class="tag tag-ink">Real event</span>':""}</span><h4>${hl(s.headline,[...e.terms,...(EXTRA_TERMS[e.id]||[])])}</h4><span class="dmeta"><span>${esc(s.sources[0])}</span><span>·</span><span>${s.articles_grouped} articles</span>${x.fig?`<span>·</span><b>${esc(x.fig)}</b>`:""}</span></span></button>`; }
+  return `<button class="drow ${on?"on":""}" data-desk-sel="${s.id}" aria-pressed="${!!on}"><span class="bar" style="background:var(--line)"></span><span style="min-width:0"><span class="row" style="gap:6px"><span class="tag tag-slate">Dropped</span></span><h4 style="color:var(--slate)">${esc(s.headline)}</h4><span class="dmeta"><span>${esc(r.d.reason)}</span></span></span></button>`; }
+
+function detailHTML(r, p){ const s = r.s;
+  if (!r.m) return `<span class="tag tag-slate" style="align-self:flex-start">Dropped · never sent</span><h3>${esc(s.headline)}</h3><p class="small">${esc(s.summary)}</p><div class="note note-slate"><b>Why dropped</b><span>${esc(r.d.reason)}</span></div><p class="small muted">Dropped stories are listed so the filter can be audited. Anything flagged here counts toward the missed-item rate, a launch metric.</p><button class="btn btn-ghost" data-missed="${s.id}" style="align-self:flex-start">This should have reached ${esc(p.name)}</button>`;
+  const m = r.m, x = enr(m), t = p.team[x.ask ?? 0] || p.team[0];
+  return `<div class="row" style="gap:6px">${confTag(m.confidence)}<span class="tag tag-line">${esc(cat(p,m.exposure))}</span></div>
+  <h3>${esc(s.headline)}</h3>
+  ${x.fig?`<div><b class="big-fig" style="font-size:32px">${esc(x.fig)}</b><span class="small muted">${esc(x.lbl)}</span><div class="sc-math">Sample numbers: ${esc(x.math)}</div></div>`:""}
+  <p class="small">${esc(s.summary)}</p>
+  ${CONTEXT[s.id]?`<p class="sc-ctx"><b>Backstory</b>${esc(CONTEXT[s.id])}</p>`:""}
+  ${whyHTML(m,p)}
+  ${datesHTML(x)}
+  <div class="sc-ask"><span class="sc-lbl">Worth checking</span><p>${esc(m.worth_checking)}</p></div>
+  <div class="stack" style="gap:4px"><span class="sc-lbl">Sources</span>${s.sources.map(z=>`<span class="small">${esc(z)}</span>`).join("")}</div>
+  <div class="actions"><button class="btn btn-brass" data-sheet="ask" data-story="${s.id}">${S.sent[s.id+"|"+p.id] ? "Asked ✓" : "Ask " + esc(fname(t.name))}</button><button class="btn btn-ghost" data-open="${s.id}">Full chain</button><button class="btn btn-ghost" data-hide="${s.id}">Not relevant</button></div>`; }
+
+R.desk = () => { const p = P(), co = CO(p), all = visible(p.id), drop = droppedFor(p);
+  const f = S.deskF || "all", q = (S.deskQ || "").trim().toLowerCase();
+  let rows = f==="dropped" ? drop.map(d=>({s:d.s, d})) : all.filter(m=>f==="all" || (f==="alerts" && m.alert) || m.exposure===f).map(m=>({s:story(m.story), m}));
+  rows.sort((a,b)=>((b.m&&b.m.alert)?1:0) - ((a.m&&a.m.alert)?1:0));
+  if (q) rows = rows.filter(r=>(r.s.headline+" "+r.s.summary).toLowerCase().includes(q));
+  const sel = rows.find(r=>r.s.id===S.deskSel) || rows[0];
+  const listKey = p.id + "|" + f + "|" + S.hidden.size, stagger = listKey !== S.deskListKey; S.deskListKey = listKey;
+  const selKey = sel ? sel.s.id + "|" + p.id : "", fresh = selKey !== S.deskSelKey; S.deskSelKey = selKey;
+  const title = f==="all" ? "All matched" : f==="alerts" ? "Alerts" : f==="dropped" ? "Dropped by the filter" : shortE((exp(p,f)||{}).entry || "");
+  const views = [["all","All matched",all.length,"var(--ink)"],["alerts","Alerts",all.filter(m=>m.alert).length,"var(--ox)"],["dropped","Dropped",drop.length,"var(--line)"]];
+  const nDropped = DATA.day.stories_after_grouping - all.length;
+  return `
+<div class="stack fade">
+  <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="stack" style="gap:6px"><span class="eyebrow">${esc(fmtDate(DATA.day.date))} · Updated 9:45 am</span><h2>Intelligence desk: ${esc(co)}</h2><p class="muted small">The full picture behind the morning cards: every matched story, the watch lists, and what the filter dropped.</p></div><input class="dsearch" id="desk-q" type="search" placeholder="Search today's stories" value="${esc(S.deskQ||"")}" aria-label="Search today's stories"></div>
+  <div class="kpis">${[[DATA.day.items_scanned.toLocaleString("en-IN"),"items scanned"],[DATA.day.stories_after_grouping,"stories after grouping"],[all.length,"matched to "+co],[all.filter(m=>m.alert).length,"alerts sent"],[nDropped,"dropped by the filter"]].map((k,i)=>`<div class="card kpi ${i===3?"dark":""}"><b data-cu>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("")}</div>
+  ${trendChart(p, all)}
+  <div class="desk">
+    <nav class="card dside" aria-label="Views and watch lists">
+      <span class="sc-lbl">Views</span>
+      ${views.map(([id,l,n,c])=>`<button data-desk-f="${id}" class="${f===id?"on":""}"><i class="dot" style="background:${c}"></i><span>${l}</span><span class="ct">${n}</span></button>`).join("")}
+      <span class="sc-lbl" style="margin-top:10px">Watch lists · 7 days</span>
+      ${p.value_chain.map(v=>{ const e = exp(p,v.exposure), ms = all.filter(m=>m.exposure===v.exposure), today = ms.reduce((a,m)=>a+story(m.story).articles_grouped,0); return `<button class="wl ${f===v.exposure?"on":""}" data-desk-f="${v.exposure}" title="${esc(e.entry)}"><i class="dot" style="background:${CAT_COLOR[v.category]}"></i><span>${esc(shortE(e.entry))}</span>${spark(trend(v.exposure,today),CAT_COLOR[v.category])}<span class="ct">${ms.length}</span></button>`; }).join("")}
+      <span class="sc-lbl" style="margin-top:10px">Sources watched</span>
+      <div class="row" style="gap:5px">${["Business dailies","Trade press","Regional papers","DGTR · CBIC","RBI · SEBI","NSE · BSE filings"].map(x=>`<span class="chip">${x}</span>`).join("")}</div>
+    </nav>
+    <section class="card dlist ${stagger?"stagger":""}" aria-label="Stories"><div class="dlist-h"><h3>${esc(title)}</h3><span class="small muted">${f==="dropped"?`${rows.length} shown of ${nDropped} · never sent to ${esc(p.name)}`:`${rows.length} ${rows.length===1?"story":"stories"} · alerts first`}</span></div>
+      ${rows.length ? rows.map(r=>rowHTML(r,p,sel)).join("") : `<p class="muted pad">No stories match.</p>`}
+    </section>
+    <aside class="card ddetail ${fresh?"fresh":""}" aria-label="Story detail">${sel ? detailHTML(sel,p) : '<p class="muted">Select a story.</p>'}</aside>
+  </div>
+</div>`; };
+
+/* ---------- app shell: sidebar, mobile tabs, reviewer guide ---------- */
+const IC = {
+  desk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 9h5M13 13h5"/></svg>',
+  profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/></svg>'
+};
+const NAV = () => [["today","Today",TAB.today],["desk","Desk",IC.desk],["weekly","Weekly note",TAB.week],["try","Check a headline",TAB.check],["profile","Profile",IC.profile]];
+const NAV_OF = {chain:"desk", sources:"desk"};
+function sideHTML(r){ const p = P(), on = NAV_OF[r] || r, al = visible(p.id).filter(m=>m.alert).length;
+  return `<button class="brand" data-go="today"><span class="brand-mark"><i></i></span>Radius</button>
+  <div class="co-block"><span class="logo">${esc(p.company_details.logo_initials)}</span><div><b>${esc(CO(p))}</b><span>${esc(p.name)} · ${esc(p.role)}</span></div></div>
+  <nav aria-label="Main">${NAV().map(([id,l,ic])=>`<button data-go="${id}" class="${on===id?"on":""}" ${on===id?'aria-current="page"':""}>${ic}<span>${l}</span>${id==="today" && !S.quiet && al ? `<span class="badge">${al}</span>` : ""}</button>`).join("")}</nav>
+  <div class="side-foot">Sample data. All people and companies are fictional; only the steel safeguard duty is real.</div>`; }
+function tabsHTML(r){ const on = NAV_OF[r] || r; return NAV().map(([id,l,ic])=>`<button data-go="${id}" class="${on===id?"on":""}" ${on===id?'aria-current="page"':""}>${ic}<span>${id==="try"?"Check":id==="weekly"?"Weekly":l}</span></button>`).join(""); }
+
+function guideHTML(r){
+  const p = P(), x = p.persona, st = story(S.story);
+  const labels = r==="start" ? OB_MAP[S.ob] : (GUIDE_MAP[r] || []);
+  const js = p.journey ? labels.map(l=>p.journey.find(j=>j.step===l)).filter(Boolean) : [];
+  const lensH = !p.journey ? `<p class="small muted">The screen-by-screen notes follow Priya, CFO. Switch to her below to see them.</p>`
+    : js.length ? js.map(j=>`<div class="stack" style="gap:8px"><div class="small" style="color:var(--brass-deep);font-weight:600">${esc(j.moment)}</div><dl><div><dt>${esc(p.name)} sees</dt><dd>${esc(j.sees)}</dd></div><div><dt>${esc(p.name)} does</dt><dd class="do">${esc(j.does)}</dd></div><div><dt>What happens next</dt><dd>${esc(j.next)}</dd></div></dl></div>`).join('<hr class="rule">')
+    : `<p class="small muted">${r==="start" && S.ob===4 ? "Delivery rules: one brief a day, alerts only for direct hits, nothing on quiet days." : "Setup is done. Fast-forward to the first morning."}</p>`;
+  return `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="eyebrow">Reviewer guide</span><h3 style="margin-top:2px">What you're looking at</h3></div><button class="g-close" data-guide-close aria-label="Close guide">✕</button></div>
+  <div class="card lens-card"><div class="row" style="gap:10px">${av(p,"sm")}<span class="eyebrow">Through ${esc(p.name)}'s eyes</span></div>${lensH}</div>
+  <div class="card pad stack" style="gap:10px"><span class="eyebrow">Switch executive</span><div class="whos">${DATA.profiles.map(q=>`<button data-persona="${q.id}" class="${q.id===p.id?"on":""}">${av(q,"sm")}<span><b>${esc(q.name)}, ${esc(q.role)}</b><br><span class="small muted">${esc(CO(q))}</span></span></button>`).join("")}</div></div>
+  <details class="card gd"><summary>${esc(p.name)}'s persona</summary><div class="stack" style="gap:10px"><p class="serif-i" style="color:var(--ink);font-size:16px">"${esc(x.quote.replace(" (fictional)",""))}"</p><p class="small"><b>Reads the news:</b> ${esc(x.news_routine)}</p><p class="small"><b>Decides:</b> ${x.decisions.map(esc).join(" · ")}</p><p class="small"><b>Frustrated by:</b> ${x.pains.map(esc).join(" · ")}</p><p class="small"><b>Wants:</b> ${x.wants.map(esc).join(" · ")}</p></div></details>
+  ${st ? `<details class="card gd"><summary>Same story, three executives</summary><div class="stack" style="gap:10px"><p class="small muted">"${esc(st.headline)}"</p>${DATA.profiles.map(q=>{ const m = DATA.matches.find(z=>z.profile===q.id && z.story===st.id); return `<p class="small"><b>${esc(q.name)}, ${esc(q.role)}:</b> ${m ? `${m.alert?"Alert":"In app"} · ${esc(m.chain.consequence)}` : "Not sent. Nothing in the profile links to it."}</p>`; }).join("")}${st.id!=="s3" ? `<button class="btn btn-ghost" data-guide-story="s3" style="align-self:flex-start">Compare the JNPT strike instead</button>` : ""}</div></details>` : ""}
+  <details class="card gd"><summary>How 1,142 items become 5 alerts</summary><ol class="gsteps">${[["Collect","Business news, trade press, regulators and filings."],["Group","Duplicates merged into stories with embeddings."],["Filter","Matched against each company's exposure map; a small model checks borderline links."],["Summarize","GPT writes only from the retrieved articles."],["Explain","GPT writes the exposure chain, labelled as inference."],["Verify","A second check removes claims it cannot trace."],["Deliver","Alerts only for direct hits; a weekly note on Sunday."]].map(s=>`<li><b>${s[0]}.</b> ${s[1]}</li>`).join("")}</ol></details>
+  <div class="card pad stack" style="gap:8px"><span class="eyebrow">Demo controls</span><div class="row" style="gap:8px"><button class="btn btn-ghost" data-replay="setup">Replay setup</button><button class="btn btn-ghost" data-replay="morning">Replay the morning alert</button><button class="btn btn-ghost" data-replay="quiet">${S.quiet?"Show today's brief":"Show a quiet day"}</button></div></div>
+  <p class="small muted">Prototype with sample data. All people and companies are fictional; only the steel safeguard duty is a real event. Rupee figures are rough sizing from sample numbers. "Check a headline" uses keyword matching; in the product, GPT writes the chain.</p>`; }
+
+/* ---------- render ---------- */
+function route(){ const h = (location.hash||"").replace("#",""); return (R[h] ? h : "start"); }
+
+function render(){
+  const r = route(), inApp = r !== "start", focus = !inApp || r === "morning";
+  if (r === "morning") S.onboarded = true;
+  document.body.classList.toggle("in-app", inApp); document.body.classList.toggle("focus", focus);
+  if (r === "today") { const c = curCard(); if (c && c.m) S.story = c.m.story; }
+  $("#side").innerHTML = focus ? "" : sideHTML(r);
+  $("#mtabs").innerHTML = focus ? "" : tabsHTML(r);
+  const html = R[r]();
+  S.dir = 0; S.whyFresh = null;
+  const pageKey = r + "|" + S.pid + "|" + (r==="start" ? S.ob : "");
+  $("#main").classList.toggle("still", pageKey === S.pageKey); S.pageKey = pageKey;
+  $("#main").innerHTML = html;
+  countUp($("#main"), pageKey + "|" + S.card + "|" + S.quiet);
+  $("#overlay").innerHTML = S.sheet ? sheetHTML() : "";
+  const g = $("#guide"); g.classList.toggle("open", S.guide); g.setAttribute("aria-hidden", String(!S.guide)); $("#guide-bg").hidden = !S.guide;
+  $("#guide-btn").setAttribute("aria-expanded", String(S.guide)); $("#guide-btn").classList.toggle("seen", S.guideSeen);
+  g.innerHTML = guideHTML(r);
+  if (r === "start" && S.ob === 2) animateBuild();
+}
+
+function animateBuild(){
+  const p = P(); const n = p.profile_sources.length;
+  if ((S.built[p.id] ?? 0) >= n) return;
+  if (REDUCE()) { S.built[p.id] = n; return render(); }
+  const pid = p.id;
+  setTimeout(()=>{ if (route()!=="start" || S.ob!==2 || S.pid!==pid) return; S.built[pid] = (S.built[pid] ?? 0) + 1; render(); }, 650);
+}
+
+function stepCard(d){ const n = deck().length; const to = Math.max(0, Math.min(n-1, S.card + d)); if (to === S.card) return; S.dir = d; S.card = to; S.sheet = null; render(); }
+const REDUCE = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const seenCount = new Set();
+function countUp(root, key){
+  if (seenCount.has(key) || REDUCE()) return; seenCount.add(key);
+  root.querySelectorAll("[data-cu]").forEach(el => {
+    const txt = el.textContent, m = txt.match(/\d[\d,]*(\.\d+)?/); if (!m) return;
+    const raw = m[0], num = parseFloat(raw.replace(/,/g,"")), dec = (raw.split(".")[1]||"").length, comma = raw.includes(",");
+    if (!num) return;
+    const t0 = performance.now(), D = 1000;
+    const tick = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+      let v = (num * e).toFixed(dec); if (comma) v = Number(v).toLocaleString("en-IN", {minimumFractionDigits:dec, maximumFractionDigits:dec});
+      el.textContent = txt.replace(raw, v); if (k < 1 && el.isConnected) requestAnimationFrame(tick); };
+    el.textContent = txt.replace(raw, (0).toFixed(dec)); requestAnimationFrame(tick);
+  });
+}
+function unlock(){
+  const l = $(".lock");
+  const go2 = () => { S.card = 0; S.dir = 2; S.sheet = null; go("today"); };
+  if (l && !REDUCE()) { l.classList.add("leaving"); setTimeout(go2, 380); } else go2();
+}
+/* drag-to-swipe cards (mouse, pen and touch) */
+let drag = null;
+document.addEventListener("pointerdown", e => {
+  const card = e.target.closest(".today .deck .sc");
+  if (!card || S.sheet || e.button > 0 || e.target.closest("button,a,select,textarea,input")) return;
+  drag = {card, x:e.clientX, y:e.clientY, dx:0, active:false, id:e.pointerId};
+});
+document.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.active) {
+    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { drag.active = true; drag.card.classList.remove("in-r","in-l","in-open","hint"); drag.card.classList.add("dragging"); try { drag.card.setPointerCapture(drag.id); } catch(err){} }
+    else if (Math.abs(dy) > 12) { drag = null; return; } else return;
+  }
+  e.preventDefault();
+  const n = deck().length, can = dx < 0 ? S.card < n-1 : S.card > 0, d = can ? dx : dx * .25;
+  drag.dx = d;
+  drag.card.style.transform = `translateX(${d}px) rotate(${d/22}deg)`;
+  const nx = drag.card.querySelector(".swipe-tag.nx"), pv = drag.card.querySelector(".swipe-tag.pv");
+  if (nx) nx.style.opacity = can && d < 0 ? Math.min(1, -d/90) : 0;
+  if (pv) pv.style.opacity = can && d > 0 ? Math.min(1, d/90) : 0;
+});
+function endDrag(){
+  if (!drag) return; const {card, dx, active} = drag; drag = null; if (!active) return;
+  card.classList.remove("dragging");
+  const dir = dx < 0 ? 1 : -1, n = deck().length, can = dir > 0 ? S.card < n-1 : S.card > 0;
+  if (Math.abs(dx) > 90 && can) {
+    card.style.transition = "transform .28s cubic-bezier(.4,0,.8,.6), opacity .28s";
+    card.style.transform = `translateX(${dir > 0 ? -520 : 520}px) rotate(${dir > 0 ? -22 : 22}deg)`; card.style.opacity = "0";
+    setTimeout(() => stepCard(dir), 230);
+  } else {
+    card.style.transition = "transform .45s cubic-bezier(.2,1.5,.4,1)"; card.style.transform = "";
+    card.querySelectorAll(".swipe-tag").forEach(t => t.style.opacity = 0);
+  }
+}
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
+function curCard(){ return deck()[S.card]; }
+
+function go(r){ if (location.hash === "#"+r) render(); else location.hash = r; window.scrollTo({top:0}); }
+function toast(html){ const t = document.createElement("div"); t.className="toast"; t.innerHTML = html; document.body.appendChild(t); setTimeout(()=>t.remove(), 2800); }
+function pick(pid){ S.pid = pid; const f = firstAlert(pid); S.story = f.story; S.node = null; S.team = 0; S.tryResult = null; S.tryText = ""; S.card = 0; S.sheet = null; S.deskF = "all"; S.deskSel = null; S.deskQ = ""; }
+function finishSetup(pid){ pick(pid); S.built[pid] = P().profile_sources.length; S.onboarded = true; }
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-go],[data-ob],[data-co],[data-skip],[data-set],[data-persona],[data-replay],[data-guide-close],[data-guide-story],[data-open],[data-hide],[data-confirm],[data-node],[data-ex],[data-card],[data-why],[data-sheet],[data-sheet-close],[data-desk-f],[data-desk-sel],[data-missed],#guide-btn,#guide-bg,#quiet-app,#unlock,#card-prev,#card-next,#ask-send,#try-run");
+  if (!el) return;
+  const d = el.dataset;
+  if (el.id === "guide-btn") { S.guide = !S.guide; S.guideSeen = true; return render(); }
+  if (el.id === "guide-bg" || d.guideClose !== undefined) { S.guide = false; return render(); }
+  if (d.guideStory) { S.story = d.guideStory; return render(); }
+  if (d.persona) { finishSetup(d.persona); S.guide = false; return go("today"); }
+  if (d.replay) { S.guide = false;
+    if (d.replay === "setup") { S.ob = 0; S.findQ = ""; return go("start"); }
+    if (d.replay === "morning") return go("morning");
+    S.quiet = !S.quiet; S.card = 0; return route()==="today" ? render() : go("today"); }
+  if (d.co) { pick(d.co); S.built[d.co] = 0; S.ob = 1; return go("start"); }
+  if (d.skip) { finishSetup(d.skip); return go("morning"); }
+  if (d.ob !== undefined) { S.ob = +d.ob; return go("start"); }
+  if (d.set) { const i = d.set.indexOf(":"); S.set[d.set.slice(0,i)] = d.set.slice(i+1); return render(); }
+  if (d.card !== undefined) { const to = +d.card; S.dir = to >= S.card ? 1 : -1; S.card = to; S.sheet = null; return route()==="today" ? render() : go("today"); }
+  if (el.id === "card-prev") return stepCard(-1);
+  if (el.id === "card-next") return stepCard(1);
+  if (el.id === "unlock") return unlock();
+  if (el.id === "quiet-app") { S.quiet = !S.quiet; S.card = 0; S.sheet = null; return render(); }
+  if (d.why) { const sb = $(".sc-body"); const top = sb ? sb.scrollTop : 0; S.why[d.why] = !S.why[d.why]; S.whyFresh = S.why[d.why] ? d.why : null; render(); const nb = $(".sc-body"); if (nb) nb.scrollTop = top; return; }
+  if (d.sheet) { const c = curCard(); const st = d.story || (c && c.m ? c.m.story : null); if (!st) return; const m = matchesFor(S.pid).find(x=>x.story===st);
+    S.sheetStory = st; if (d.sheet === "ask") S.askTo = m ? (enr(m).ask ?? 0) : 0; S.sheet = d.sheet; return render(); }
+  if (d.sheetClose !== undefined) { S.sheet = null; return render(); }
+  if (el.id === "ask-send") { const t = P().team[S.askTo]; S.sent[S.sheetStory + "|" + S.pid] = t.name; S.sheet = null; toast(`Sent to <b>${esc(t.name.replace(" (fictional)",""))}</b> (demo only, nothing was sent)`); return render(); }
+  if (d.deskF) { S.deskF = d.deskF; S.deskSel = null; return render(); }
+  if (d.deskSel) { S.deskSel = d.deskSel; render(); if (innerWidth <= 1180) { const dd = $(".ddetail"); if (dd) dd.scrollIntoView({behavior:"smooth", block:"start"}); } return; }
+  if (d.missed) { toast("Logged as a missed item. It counts toward the <b>missed-item rate</b>."); return; }
+  if (d.go) return go(d.go);
+  if (d.open) { S.from = route(); S.story = d.open; return go("chain"); }
+  if (d.hide) { S.hidden.add(d.hide + "|" + S.pid); toast(`Got it. We'll weigh this link less for <b>${esc(CO(P()))}</b>.`); const f = visible(S.pid)[0]; if (f) S.story = f.story; S.deskSel = null; S.sheet = null; return ["desk","today"].includes(route()) ? render() : go(S.from || "today"); }
+  if (d.confirm) { const id = d.confirm; S.confirmed[id] = S.confirmed[id] === false; return render(); }
+  if (d.node) { S.node = d.node; return render(); }
+  if (d.ex) { S.tryText = EXAMPLES[S.pid][+d.ex]; S.tryResult = runTry(S.tryText); return render(); }
+  if (el.id === "try-run") { S.tryText = $("#try-text").value; S.tryResult = runTry(S.tryText); return render(); }
+});
+
+document.addEventListener("keydown", e => {
+  if ((e.key==="Enter"||e.key===" ") && e.target.closest && e.target.closest("[data-node]")) { e.preventDefault(); S.node = e.target.closest("[data-node]").dataset.node; return render(); }
+  if (e.key === "Escape" && (S.sheet || S.guide)) { S.sheet = null; S.guide = false; return render(); }
+  const r = route(); const typing = e.target.closest && e.target.closest("textarea,input,select");
+  if (typing || S.sheet || S.guide) return;
+  if (r === "morning" && (e.key==="Enter" || e.key==="ArrowRight")) return unlock();
+  if (r === "today") {
+    if (e.key==="ArrowRight") { e.preventDefault(); stepCard(1); }
+    if (e.key==="ArrowLeft") { e.preventDefault(); stepCard(-1); }
+  }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "who") { pick(e.target.value); render(); }
+  if (e.target.id === "to") { S.team = +e.target.value; render(); }
+  if (e.target.id === "ask-to") { S.askTo = +e.target.value; render(); }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "try-text") S.tryText = e.target.value;
+  if (e.target.id === "find") { S.findQ = e.target.value; render(); const i = $("#find"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  if (e.target.id === "desk-q") { S.deskQ = e.target.value; S.deskSel = null; render(); const i = $("#desk-q"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+});
+
+window.addEventListener("hashchange", () => { render(); window.scrollTo({top:0}); });
+render();
+</script>
+
+</body>
+</html>
